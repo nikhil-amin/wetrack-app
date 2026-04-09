@@ -24,6 +24,14 @@ function formatCurrency(value) {
   }).format(Number(value || 0));
 }
 
+function formatSettlementCurrency(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value || 0));
+}
+
 function DashboardPage() {
   const { user } = useAuth();
   const [expenses, setExpenses] = useState([]);
@@ -40,6 +48,19 @@ function DashboardPage() {
     (sum, expense) => (expense.paidBy === "spouse" ? sum + Number(expense.amount || 0) : sum),
     0
   );
+  const equalShare = totalSpent / 2;
+  const balanceAmount = Math.abs(paidByMe - equalShare);
+
+  let settlementMessage = "All settled";
+  let settlementTone = "bg-emerald-50 text-emerald-800 border-emerald-200";
+
+  if (paidByMe > equalShare) {
+    settlementMessage = `Spouse owes you ${formatSettlementCurrency(balanceAmount)}`;
+    settlementTone = "bg-brand-50 text-brand-800 border-brand-200";
+  } else if (paidBySpouse > equalShare) {
+    settlementMessage = `You owe spouse ${formatSettlementCurrency(balanceAmount)}`;
+    settlementTone = "bg-amber-50 text-amber-800 border-amber-200";
+  }
 
   useEffect(() => {
     const unsubscribe = subscribeToExpenses(
@@ -103,6 +124,12 @@ function DashboardPage() {
             <p className="text-sm font-medium text-amber-700">Paid by spouse</p>
             <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{formatCurrency(paidBySpouse)}</p>
           </article>
+        </div>
+
+        <div className={`mt-6 rounded-3xl border px-5 py-4 ${settlementTone}`}>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em]">Who owes whom</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight">{settlementMessage}</p>
+          <p className="mt-2 text-sm opacity-80">Split target per person: {formatSettlementCurrency(equalShare)}</p>
         </div>
       </section>
 
