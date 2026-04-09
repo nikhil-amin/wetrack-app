@@ -3,6 +3,8 @@ import ExpenseForm from "../components/ExpenseForm";
 import ExpenseList from "../components/ExpenseList";
 import { useAuth } from "../hooks/useAuth";
 import { createExpense, subscribeToExpenses } from "../services/expenses";
+import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
+import { didCurrentUserPay } from "../utils/expensePerspective";
 
 function isCurrentMonth(timestamp) {
   const date =
@@ -56,17 +58,20 @@ const summaryCards = [
 function DashboardPage() {
   const { user } = useAuth();
   const [expenses, setExpenses] = useState([]);
+  const [householdMembers, setHouseholdMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+
+  const spouseMember = householdMembers.find((member) => member.uid && member.uid !== user?.uid) || null;
 
   const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense.createdAt));
   const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
   const paidByMe = currentMonthExpenses.reduce(
-    (sum, expense) => (expense.paidBy === "me" ? sum + Number(expense.amount || 0) : sum),
+    (sum, expense) => (didCurrentUserPay(expense, user?.uid) ? sum + Number(expense.amount || 0) : sum),
     0
   );
   const paidBySpouse = currentMonthExpenses.reduce(
-    (sum, expense) => (expense.paidBy === "spouse" ? sum + Number(expense.amount || 0) : sum),
+    (sum, expense) => (!didCurrentUserPay(expense, user?.uid) ? sum + Number(expense.amount || 0) : sum),
     0
   );
   const equalShare = totalSpent / 2;
@@ -98,6 +103,29 @@ function DashboardPage() {
 
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToHouseholdMembers(
+      (members) => {
+        setHouseholdMembers(members);
+      },
+      (error) => {
+        setErrorMessage(error.message || "Unable to load household members right now.");
+      }
+    );
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    syncHouseholdMember(user).catch((error) => {
+      setErrorMessage(error.message || "Unable to sync your household profile right now.");
+    });
+  }, [user]);
 
   const handleAddExpense = async (expenseInput) => {
     if (!user) {
@@ -180,7 +208,7 @@ function DashboardPage() {
         </div>
       </section>
 
-      <ExpenseForm onSubmit={handleAddExpense} />
+      <ExpenseForm onSubmit={handleAddExpense} currentUser={user} spouseMember={spouseMember} />
       <ExpenseList
         expenses={expenses}
         isLoading={isLoading}

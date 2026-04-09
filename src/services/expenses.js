@@ -17,12 +17,17 @@ export async function createExpense({ amount, category, paidBy, user }) {
     throw new Error("Firestore is not configured.");
   }
 
+  if (!paidBy?.uid) {
+    throw new Error("Select who paid for this expense.");
+  }
+
   return addDoc(collection(db, EXPENSES_COLLECTION), {
     amount: Number(amount),
     category: category.trim(),
-    paidBy,
+    paidByUserId: paidBy.uid,
+    paidByUserEmail: paidBy.email || "",
     createdBy: user.uid,
-    userEmail: user.email || "",
+    createdByEmail: user.email || "",
     householdId: HOUSEHOLD_ID,
     createdAt: serverTimestamp(),
   });

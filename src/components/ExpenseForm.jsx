@@ -1,13 +1,23 @@
-﻿import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const categoryOptions = ["Food", "Travel", "Rent", "Shopping"];
 
-function ExpenseForm({ onSubmit }) {
+function ExpenseForm({ onSubmit, currentUser, spouseMember }) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(categoryOptions[0]);
-  const [paidBy, setPaidBy] = useState("me");
+  const [paidByUserId, setPaidByUserId] = useState(currentUser?.uid || "");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setPaidByUserId((currentValue) => {
+      if (currentValue && (currentValue === currentUser?.uid || currentValue === spouseMember?.uid)) {
+        return currentValue;
+      }
+
+      return currentUser?.uid || "";
+    });
+  }, [currentUser?.uid, spouseMember?.uid]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -24,17 +34,29 @@ function ExpenseForm({ onSubmit }) {
       return;
     }
 
+    const payer =
+      paidByUserId === currentUser?.uid
+        ? { uid: currentUser?.uid || "", email: currentUser?.email || "" }
+        : spouseMember?.uid === paidByUserId
+          ? { uid: spouseMember.uid, email: spouseMember.email || "" }
+          : null;
+
+    if (!payer) {
+      setErrorMessage("Ask your spouse to log in once before selecting them as the payer.");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setErrorMessage("");
       await onSubmit({
         amount: normalizedAmount,
         category: category.trim(),
-        paidBy,
+        paidBy: payer,
       });
       setAmount("");
       setCategory(categoryOptions[0]);
-      setPaidBy("me");
+      setPaidByUserId(currentUser?.uid || "");
     } catch (error) {
       setErrorMessage(error.message || "Unable to save this expense right now.");
     } finally {
@@ -90,12 +112,23 @@ function ExpenseForm({ onSubmit }) {
           <span className="mb-2 block text-sm font-medium text-slate-300">Paid by</span>
           <select
             className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-white outline-none transition-all duration-200 ease-out focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
-            value={paidBy}
-            onChange={(event) => setPaidBy(event.target.value)}
+            value={paidByUserId}
+            onChange={(event) => setPaidByUserId(event.target.value)}
           >
-            <option value="me">Paid by Me</option>
-            <option value="spouse">Paid by Spouse</option>
+            <option value={currentUser?.uid || ""}>
+              {currentUser?.email ? `You (${currentUser.email})` : "You"}
+            </option>
+            {spouseMember ? (
+              <option value={spouseMember.uid}>
+                {spouseMember.email ? `Spouse (${spouseMember.email})` : "Spouse"}
+              </option>
+            ) : null}
           </select>
+          {!spouseMember ? (
+            <p className="mt-2 text-xs text-slate-400">
+              Your spouse will appear here after they log in once with their own account.
+            </p>
+          ) : null}
         </label>
 
         <button

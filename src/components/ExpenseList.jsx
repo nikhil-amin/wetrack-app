@@ -1,4 +1,6 @@
-﻿function formatCurrency(value) {
+import { getPaidByDetails } from "../utils/expensePerspective";
+
+function formatCurrency(value) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -18,14 +20,6 @@ function formatDate(timestamp) {
     month: "short",
     year: "numeric",
   }).format(date);
-}
-
-function getPaidByLabel(expense, currentUserId) {
-  if (expense.createdBy === currentUserId) {
-    return "You";
-  }
-
-  return "Spouse";
 }
 
 function getCategoryIcon(category) {
@@ -77,30 +71,35 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
 
       {!isLoading && expenses.length > 0 ? (
         <div className="space-y-4">
-          {expenses.map((expense) => (
-            <article
-              key={expense.id}
-              className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
-            >
-              <div className="flex items-start gap-3 sm:gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl shadow-inner shadow-black/10 sm:h-14 sm:w-14 sm:text-2xl">
-                  {getCategoryIcon(expense.category)}
-                </div>
+          {expenses.map((expense) => {
+            const payer = getPaidByDetails(expense, currentUserId);
 
-                <div className="min-w-0 flex-1">
-                  <p className="text-base font-bold tracking-tight text-white sm:text-lg">{expense.category || "Uncategorized"}</p>
-                  <p className="mt-1 text-sm text-slate-400">Paid by {getPaidByLabel(expense, currentUserId)}</p>
-                </div>
+            return (
+              <article
+                key={expense.id}
+                className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
+              >
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl shadow-inner shadow-black/10 sm:h-14 sm:w-14 sm:text-2xl">
+                    {getCategoryIcon(expense.category)}
+                  </div>
 
-                <div className="shrink-0 text-right">
-                  <p className="text-base font-bold tracking-tight text-white sm:text-xl">{formatCurrency(expense.amount)}</p>
-                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
-                    {formatDate(expense.createdAt)}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-bold tracking-tight text-white sm:text-lg">{expense.category || "Uncategorized"}</p>
+                    <p className="mt-1 text-sm text-slate-400">Paid by {payer.label}</p>
+                    {payer.email ? <p className="mt-1 text-xs text-slate-500">{payer.email}</p> : null}
+                  </div>
+
+                  <div className="shrink-0 text-right">
+                    <p className="text-base font-bold tracking-tight text-white sm:text-xl">{formatCurrency(expense.amount)}</p>
+                    <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
+                      {formatDate(expense.createdAt)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       ) : null}
     </section>
