@@ -1,21 +1,53 @@
-import { Link, useNavigate } from "react-router-dom";
+﻿import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthFormCard from "../components/AuthFormCard";
 import { useAuth } from "../hooks/useAuth";
 
-function SignupPage() {
-  const { loginDemo } = useAuth();
-  const navigate = useNavigate();
+function getAuthMessage(error) {
+  switch (error?.code) {
+    case "auth/email-already-in-use":
+      return "An account with this email already exists.";
+    case "auth/invalid-email":
+      return "Please enter a valid email address.";
+    case "auth/weak-password":
+      return "Password should be at least 6 characters long.";
+    default:
+      return error?.message || "Unable to create your account right now. Please try again.";
+  }
+}
 
-  const handleSubmit = (event) => {
+function SignupPage() {
+  const { authError, clearAuthError, hasFirebaseConfig, isReady, signup, user } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  if (isReady && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    loginDemo();
-    navigate("/dashboard", { replace: true });
+
+    try {
+      setIsSubmitting(true);
+      setErrorMessage("");
+      clearAuthError();
+      await signup(email, password);
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      setErrorMessage(getAuthMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <AuthFormCard
       title="Signup"
-      subtitle="This starter screen is ready for Firebase email/password signup once auth flows are added."
+      subtitle="Create your WeTrack account with Firebase email and password authentication."
       footer={
         <>
           Already have an account?{" "}
@@ -26,15 +58,17 @@ function SignupPage() {
       }
     >
       <form className="space-y-5" onSubmit={handleSubmit}>
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Full name</span>
-          <input
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
-            type="text"
-            placeholder="Alex Johnson"
-            required
-          />
-        </label>
+        {!hasFirebaseConfig && authError ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {authError}
+          </div>
+        ) : null}
+
+        {errorMessage ? (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {errorMessage}
+          </div>
+        ) : null}
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Email</span>
@@ -42,6 +76,8 @@ function SignupPage() {
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
             type="email"
             placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
         </label>
@@ -52,15 +88,18 @@ function SignupPage() {
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
             type="password"
             placeholder="Create a secure password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
         </label>
 
         <button
-          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100"
+          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-brand-300"
+          disabled={!hasFirebaseConfig || isSubmitting}
           type="submit"
         >
-          Create account
+          {isSubmitting ? "Creating account..." : "Signup"}
         </button>
       </form>
     </AuthFormCard>
