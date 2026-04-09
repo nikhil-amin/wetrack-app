@@ -146,7 +146,7 @@ function DashboardPage() {
               {summaryCards.map((card) => (
                 <article
                   key={card.key}
-                  className={`rounded-[1.75rem] border p-5 shadow-[0_16px_44px_rgba(2,6,23,0.35)] ${card.accent}`}
+                  className={`rounded-[1.75rem] border p-5 shadow-[0_16px_44px_rgba(2,6,23,0.35)] transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_22px_54px_rgba(2,6,23,0.45)] ${card.accent}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -173,7 +173,7 @@ function DashboardPage() {
           <p className="mt-2 text-sm leading-6 text-slate-400">A simple split of total spending between you and your spouse.</p>
         </div>
 
-        <div className={`rounded-3xl border px-5 py-5 ${settlementTone}`}>
+        <div className={`rounded-3xl border px-5 py-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(2,6,23,0.32)] ${settlementTone}`}>
           <p className="text-sm font-semibold uppercase tracking-[0.18em]">Current balance</p>
           <p className="mt-2 text-2xl font-bold tracking-tight">{settlementMessage}</p>
           <p className="mt-2 text-sm opacity-80">Split target per person: {formatSettlementCurrency(equalShare)}</p>

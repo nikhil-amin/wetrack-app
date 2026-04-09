@@ -60,7 +60,7 @@ function ExpenseForm({ onSubmit }) {
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Amount</span>
           <input
-            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition duration-200 placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition-all duration-200 ease-out placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             type="number"
             min="0"
             step="0.01"
@@ -74,7 +74,7 @@ function ExpenseForm({ onSubmit }) {
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Category</span>
           <select
-            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition duration-200 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition-all duration-200 ease-out focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
@@ -89,7 +89,7 @@ function ExpenseForm({ onSubmit }) {
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Paid by</span>
           <select
-            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition duration-200 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition-all duration-200 ease-out focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             value={paidBy}
             onChange={(event) => setPaidBy(event.target.value)}
           >
@@ -99,7 +99,7 @@ function ExpenseForm({ onSubmit }) {
         </label>
 
         <button
-          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white shadow-[0_18px_40px_rgba(20,184,122,0.3)] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500 hover:shadow-[0_22px_44px_rgba(20,184,122,0.35)] focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-brand-900 disabled:shadow-none"
+          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white shadow-[0_18px_40px_rgba(20,184,122,0.3)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:bg-brand-500 hover:shadow-[0_22px_44px_rgba(20,184,122,0.35)] focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-brand-900 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:scale-100"
           disabled={isSubmitting}
           type="submit"
         >

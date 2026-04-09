@@ -100,7 +100,7 @@ function LoginPage() {
         </label>
 
         <button
-          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white shadow-[0_18px_40px_rgba(20,184,122,0.3)] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500 hover:shadow-[0_22px_44px_rgba(20,184,122,0.35)] focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-brand-900 disabled:shadow-none"
+          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white shadow-[0_18px_40px_rgba(20,184,122,0.3)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:bg-brand-500 hover:shadow-[0_22px_44px_rgba(20,184,122,0.35)] focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-brand-900 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:scale-100"
           disabled={!hasFirebaseConfig || isSubmitting}
           type="submit"
         >

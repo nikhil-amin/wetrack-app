@@ -80,7 +80,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
           {expenses.map((expense) => (
             <article
               key={expense.id}
-              className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition duration-200 hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
+              className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
             >
               <div className="flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl shadow-inner shadow-black/10">
