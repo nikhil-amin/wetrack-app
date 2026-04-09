@@ -13,19 +13,29 @@ function formatDate(timestamp) {
     return "Just now";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   }).format(date);
 }
 
-function ExpenseList({ expenses, isLoading, errorMessage }) {
+function getPaidByLabel(expense, currentUserId) {
+  if (expense.createdBy === currentUserId) {
+    return "You";
+  }
+
+  return "Spouse";
+}
+
+function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
   return (
     <section className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-panel backdrop-blur sm:p-8">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">Live Feed</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">Household expenses</h2>
+          <p className="mt-2 text-sm text-slate-500">📋 Real-time updates for everything added at home.</p>
         </div>
         <span className="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
           {expenses.length} item{expenses.length === 1 ? "" : "s"}
@@ -65,10 +75,14 @@ function ExpenseList({ expenses, isLoading, errorMessage }) {
                   <p className="mt-1 text-sm font-medium uppercase tracking-[0.18em] text-brand-700">
                     {expense.category || "Uncategorized"}
                   </p>
+                  <p className="mt-3 inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">
+                    {expense.paidBy === "spouse" ? "💳 Paid by spouse" : "💳 Paid by me"}
+                  </p>
                 </div>
 
                 <div className="text-sm text-slate-500 sm:text-right">
-                  <p>{expense.userEmail || "Unknown user"}</p>
+                  <p className="font-medium text-slate-700">{getPaidByLabel(expense, currentUserId)}</p>
+                  <p className="mt-1">{expense.userEmail || "Unknown user"}</p>
                   <p className="mt-1">{formatDate(expense.createdAt)}</p>
                 </div>
               </div>

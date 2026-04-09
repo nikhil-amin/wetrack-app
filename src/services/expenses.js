@@ -12,7 +12,7 @@ import { db } from "./firebase";
 const HOUSEHOLD_ID = "wetrack-home";
 const EXPENSES_COLLECTION = "expenses";
 
-export async function createExpense({ amount, category, user }) {
+export async function createExpense({ amount, category, paidBy, user }) {
   if (!db) {
     throw new Error("Firestore is not configured.");
   }
@@ -20,6 +20,7 @@ export async function createExpense({ amount, category, user }) {
   return addDoc(collection(db, EXPENSES_COLLECTION), {
     amount: Number(amount),
     category: category.trim(),
+    paidBy,
     createdBy: user.uid,
     userEmail: user.email || "",
     householdId: HOUSEHOLD_ID,

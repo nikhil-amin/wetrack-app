@@ -1,8 +1,11 @@
 import { useState } from "react";
 
+const categoryOptions = ["Food", "Travel", "Rent", "Shopping"];
+
 function ExpenseForm({ onSubmit }) {
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(categoryOptions[0]);
+  const [paidBy, setPaidBy] = useState("me");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -27,9 +30,11 @@ function ExpenseForm({ onSubmit }) {
       await onSubmit({
         amount: normalizedAmount,
         category: category.trim(),
+        paidBy,
       });
       setAmount("");
-      setCategory("");
+      setCategory(categoryOptions[0]);
+      setPaidBy("me");
     } catch (error) {
       setErrorMessage(error.message || "Unable to save this expense right now.");
     } finally {
@@ -42,6 +47,7 @@ function ExpenseForm({ onSubmit }) {
       <div className="mb-6">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">Add Expense</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">Track a new household expense</h2>
+        <p className="mt-2 text-sm text-slate-500">🧾 Keep shared spending clear for both of you.</p>
       </div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
@@ -67,14 +73,29 @@ function ExpenseForm({ onSubmit }) {
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Category</span>
-          <input
+          <select
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
-            type="text"
-            placeholder="Groceries"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            required
-          />
+          >
+            {categoryOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Paid by</span>
+          <select
+            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+            value={paidBy}
+            onChange={(event) => setPaidBy(event.target.value)}
+          >
+            <option value="me">Paid by Me</option>
+            <option value="spouse">Paid by Spouse</option>
+          </select>
         </label>
 
         <button
