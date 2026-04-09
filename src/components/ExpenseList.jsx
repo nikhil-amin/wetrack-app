@@ -28,6 +28,21 @@ function getPaidByLabel(expense, currentUserId) {
   return "Spouse";
 }
 
+function getCategoryIcon(category) {
+  switch (category) {
+    case "Food":
+      return "🍔";
+    case "Travel":
+      return "✈️";
+    case "Shopping":
+      return "🛒";
+    case "Rent":
+      return "🏠";
+    default:
+      return "💸";
+  }
+}
+
 function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
   return (
     <section className="rounded-[2rem] border border-white/10 bg-slate-900/75 p-6 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:p-8">
@@ -65,23 +80,23 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
           {expenses.map((expense) => (
             <article
               key={expense.id}
-              className="rounded-3xl border border-white/10 bg-slate-950/55 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand-500/30 hover:bg-slate-950/75"
+              className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition duration-200 hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
             >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-2xl font-bold tracking-tight text-white">{formatCurrency(expense.amount)}</p>
-                  <p className="mt-1 text-sm font-semibold uppercase tracking-[0.18em] text-brand-400">
-                    {expense.category || "Uncategorized"}
-                  </p>
-                  <p className="mt-3 inline-flex rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">
-                    {expense.paidBy === "spouse" ? "Paid by spouse" : "Paid by me"}
-                  </p>
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl shadow-inner shadow-black/10">
+                  {getCategoryIcon(expense.category)}
                 </div>
 
-                <div className="text-sm text-slate-400 sm:text-right">
-                  <p className="font-semibold text-white">{getPaidByLabel(expense, currentUserId)}</p>
-                  <p className="mt-1">{expense.userEmail || "Unknown user"}</p>
-                  <p className="mt-1">{formatDate(expense.createdAt)}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-bold tracking-tight text-white">{expense.category || "Uncategorized"}</p>
+                  <p className="mt-1 text-sm text-slate-400">Paid by {getPaidByLabel(expense, currentUserId)}</p>
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <p className="text-xl font-bold tracking-tight text-white">{formatCurrency(expense.amount)}</p>
+                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
+                    {formatDate(expense.createdAt)}
+                  </p>
                 </div>
               </div>
             </article>
