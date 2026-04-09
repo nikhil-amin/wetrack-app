@@ -2,10 +2,10 @@
 import { useAuth } from "../hooks/useAuth";
 
 const navLinkClassName = ({ isActive }) =>
-  `rounded-full px-4 py-2 text-sm font-medium transition ${
+  `rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200 ${
     isActive
-      ? "bg-brand-600 text-white shadow-lg shadow-brand-500/20"
-      : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+      ? "bg-brand-600 text-white shadow-[0_12px_32px_rgba(20,184,122,0.3)]"
+      : "text-slate-300 hover:bg-white/10 hover:text-white"
   }`;
 
 function AppLayout() {
@@ -19,10 +19,18 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-white/70 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="text-2xl font-bold tracking-tight text-slate-950">
-            WeTrack
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/70 backdrop-blur-2xl">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-3 text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold shadow-[0_16px_36px_rgba(20,184,122,0.35)]">
+              W
+            </span>
+            <span>
+              <span className="block text-2xl font-bold tracking-tight">WeTrack</span>
+              <span className="block text-xs font-medium uppercase tracking-[0.22em] text-slate-400">
+                Household finance
+              </span>
+            </span>
           </Link>
 
           <nav className="flex items-center gap-2">
@@ -41,7 +49,7 @@ function AppLayout() {
             </NavLink>
             {isReady && user ? (
               <button
-                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
+                className="rounded-full border border-white/12 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
                 onClick={handleLogout}
                 type="button"
               >
@@ -52,7 +60,7 @@ function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100vh-81px)] w-full max-w-6xl items-center px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-7xl items-start px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <Outlet />
       </main>
     </div>

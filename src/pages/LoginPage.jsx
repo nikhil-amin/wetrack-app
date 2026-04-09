@@ -56,7 +56,7 @@ function LoginPage() {
       footer={
         <>
           Need an account?{" "}
-          <Link className="font-semibold text-brand-700" to="/signup">
+          <Link className="font-semibold text-brand-400" to="/signup">
             Create one
           </Link>
         </>
@@ -64,21 +64,21 @@ function LoginPage() {
     >
       <form className="space-y-5" onSubmit={handleSubmit}>
         {!hasFirebaseConfig && authError ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
             {authError}
           </div>
         ) : null}
 
         {errorMessage ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
             {errorMessage}
           </div>
         ) : null}
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Email</span>
+          <span className="mb-2 block text-sm font-medium text-slate-300">Email</span>
           <input
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition duration-200 placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             type="email"
             placeholder="you@company.com"
             value={email}
@@ -88,9 +88,9 @@ function LoginPage() {
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Password</span>
+          <span className="mb-2 block text-sm font-medium text-slate-300">Password</span>
           <input
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition duration-200 placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             type="password"
             placeholder="Enter your password"
             value={password}
@@ -100,7 +100,7 @@ function LoginPage() {
         </label>
 
         <button
-          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-brand-300"
+          className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white shadow-[0_18px_40px_rgba(20,184,122,0.3)] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500 hover:shadow-[0_22px_44px_rgba(20,184,122,0.35)] focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-brand-900 disabled:shadow-none"
           disabled={!hasFirebaseConfig || isSubmitting}
           type="submit"
         >
