@@ -1,7 +1,7 @@
-function formatCurrency(value) {
-  return new Intl.NumberFormat("en-US", {
+﻿function formatCurrency(value) {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(Number(value || 0));
 }
 
@@ -35,7 +35,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">Live Feed</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">Household expenses</h2>
-          <p className="mt-2 text-sm text-slate-500">📋 Real-time updates for everything added at home.</p>
+          <p className="mt-2 text-sm text-slate-500">Real-time updates for everything added at home.</p>
         </div>
         <span className="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
           {expenses.length} item{expenses.length === 1 ? "" : "s"}
@@ -76,7 +76,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
                     {expense.category || "Uncategorized"}
                   </p>
                   <p className="mt-3 inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">
-                    {expense.paidBy === "spouse" ? "💳 Paid by spouse" : "💳 Paid by me"}
+                    {expense.paidBy === "spouse" ? "Paid by spouse" : "Paid by me"}
                   </p>
                 </div>
 

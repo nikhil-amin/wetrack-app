@@ -18,9 +18,9 @@ function isCurrentMonth(timestamp) {
 }
 
 function formatCurrency(value) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(Number(value || 0));
 }
 
@@ -100,7 +100,7 @@ function DashboardPage() {
           Track shared household spending in real time and keep one clean source of truth for the home.
         </p>
         <p className="mt-6 inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-          🏠 Household: wetrack-home
+          Household: wetrack-home
         </p>
       </section>
 
@@ -108,7 +108,7 @@ function DashboardPage() {
         <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">Monthly Summary</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">This month at a glance</h2>
-          <p className="mt-2 text-sm text-slate-500">📅 A simple split of total spending between you and your spouse.</p>
+          <p className="mt-2 text-sm text-slate-500">A simple split of total spending between you and your spouse.</p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
