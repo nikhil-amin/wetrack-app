@@ -2,7 +2,7 @@
 import { useAuth } from "../hooks/useAuth";
 
 const navLinkClassName = ({ isActive }) =>
-  `rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200 ${
+  `rounded-full px-4 py-3 text-sm font-semibold transition duration-200 ${
     isActive
       ? "bg-brand-600 text-white shadow-[0_12px_32px_rgba(20,184,122,0.3)]"
       : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -20,7 +20,7 @@ function AppLayout() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/70 backdrop-blur-2xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-white">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold shadow-[0_16px_36px_rgba(20,184,122,0.35)]">
               W
@@ -33,7 +33,7 @@ function AppLayout() {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-2">
+          <nav className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end lg:w-auto">
             {!user ? (
               <>
                 <NavLink to="/login" className={navLinkClassName}>
@@ -49,7 +49,7 @@ function AppLayout() {
             </NavLink>
             {isReady && user ? (
               <button
-                className="rounded-full border border-white/12 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
+                className="rounded-full border border-white/12 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
                 onClick={handleLogout}
                 type="button"
               >
@@ -60,7 +60,7 @@ function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-7xl items-start px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <main className="mx-auto flex min-h-[calc(100vh-130px)] w-full max-w-7xl items-start px-4 py-6 sm:px-6 sm:py-8 lg:min-h-[calc(100vh-89px)] lg:px-8 lg:py-12">
         <Outlet />
       </main>
     </div>

@@ -45,14 +45,14 @@ function getCategoryIcon(category) {
 
 function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
   return (
-    <section className="rounded-[2rem] border border-white/10 bg-slate-900/75 p-6 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:p-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <section className="rounded-[1.75rem] border border-white/10 bg-slate-900/75 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Live Feed</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">Household expenses</h2>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Household expenses</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">Real-time updates for everything added at home.</p>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
+        <span className="inline-flex w-fit rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
           {expenses.length} item{expenses.length === 1 ? "" : "s"}
         </span>
       </div>
@@ -82,18 +82,18 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
               key={expense.id}
               className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
             >
-              <div className="flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl shadow-inner shadow-black/10">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl shadow-inner shadow-black/10 sm:h-14 sm:w-14 sm:text-2xl">
                   {getCategoryIcon(expense.category)}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-lg font-bold tracking-tight text-white">{expense.category || "Uncategorized"}</p>
+                  <p className="text-base font-bold tracking-tight text-white sm:text-lg">{expense.category || "Uncategorized"}</p>
                   <p className="mt-1 text-sm text-slate-400">Paid by {getPaidByLabel(expense, currentUserId)}</p>
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-xl font-bold tracking-tight text-white">{formatCurrency(expense.amount)}</p>
+                  <p className="text-base font-bold tracking-tight text-white sm:text-xl">{formatCurrency(expense.amount)}</p>
                   <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
                     {formatDate(expense.createdAt)}
                   </p>
