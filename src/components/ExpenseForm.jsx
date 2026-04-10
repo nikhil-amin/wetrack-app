@@ -13,6 +13,7 @@ function ExpenseForm({
   spouseProfile,
 }) {
   const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
   const [category, setCategory] = useState(DEFAULT_CATEGORY_NAME);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [paidByUserId, setPaidByUserId] = useState(currentUser?.uid || "");
@@ -78,9 +79,11 @@ function ExpenseForm({
       await onSubmit({
         amount: normalizedAmount,
         category: category.trim(),
+        note: note.trim(),
         paidBy: payer,
       });
       setAmount("");
+      setNote("");
       setCategory(DEFAULT_CATEGORY_NAME);
       setPaidByUserId(currentUser?.uid || "");
     } catch (error) {
@@ -227,6 +230,17 @@ function ExpenseForm({
             {categoryErrorMessage ? <p className="mt-2 text-sm text-rose-300">{categoryErrorMessage}</p> : null}
           </div>
         ) : null}
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-300">Note <span className="opacity-60">(Optional)</span></span>
+          <input
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-white outline-none transition-all duration-200 ease-out placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+            type="text"
+            placeholder="What was this for?"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </label>
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Paid by</span>

@@ -1,10 +1,13 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db } from "./firebase";
@@ -48,9 +51,9 @@ export function subscribeToExpenses(onExpenses, onError) {
   return onSnapshot(
     expensesQuery,
     (snapshot) => {
-      const expenses = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
+      const expenses = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data(),
       }));
 
       onExpenses(expenses);
@@ -59,6 +62,28 @@ export function subscribeToExpenses(onExpenses, onError) {
       onError?.(error);
     }
   );
+}
+
+export async function updateExpense(expenseId, { amount, category, note }) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  const docRef = doc(db, EXPENSES_COLLECTION, expenseId);
+  return updateDoc(docRef, {
+    amount: Number(amount),
+    category: category.trim(),
+    note: note?.trim() || "",
+  });
+}
+
+export async function deleteExpense(expenseId) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  const docRef = doc(db, EXPENSES_COLLECTION, expenseId);
+  return deleteDoc(docRef);
 }
 
 export { HOUSEHOLD_ID };

@@ -1,12 +1,13 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import CategoryManager from "../components/CategoryManager";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
+import EditExpenseModal from "../components/EditExpenseModal";
 import { useAuth } from "../hooks/useAuth";
 import { mergeCategories } from "../constants/categories";
 import { createCategory, subscribeToCustomCategories } from "../services/categories";
-import { createExpense, subscribeToExpenses } from "../services/expenses";
+import { createExpense, subscribeToExpenses, updateExpense, deleteExpense } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
 import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
 import { didCurrentUserPay } from "../utils/expensePerspective";
@@ -88,6 +89,7 @@ function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null);
 
   const profilesByUserId = householdProfiles.reduce((result, profile) => {
     if (profile.uid) {
@@ -241,6 +243,15 @@ function DashboardPage() {
       ...expenseInput,
       user,
     });
+  };
+
+  const handleEditExpense = async (expenseId, updates) => {
+    await updateExpense(expenseId, updates);
+    setEditingExpense(null);
+  };
+
+  const handleDeleteExpense = async (expenseId) => {
+    await deleteExpense(expenseId);
   };
 
   const handleAddCategory = async (categoryName) => {
@@ -402,6 +413,8 @@ function DashboardPage() {
         errorMessage={errorMessage}
         currentUserId={user?.uid}
         profilesByUserId={profilesByUserId}
+        onEditClick={setEditingExpense}
+        onDeleteClick={handleDeleteExpense}
       />
 
       {isCategoryManagerOpen ? (
@@ -432,6 +445,15 @@ function DashboardPage() {
             <CategoryManager householdId={HOUSEHOLD_ID} />
           </div>
         </div>
+      ) : null}
+
+      {editingExpense ? (
+        <EditExpenseModal
+          expense={editingExpense}
+          categories={mergedCategories}
+          onSave={handleEditExpense}
+          onCancel={() => setEditingExpense(null)}
+        />
       ) : null}
     </div>
   );

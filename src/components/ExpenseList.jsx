@@ -39,7 +39,7 @@ function getCategoryIcon(category) {
   }
 }
 
-function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profilesByUserId }) {
+function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profilesByUserId, onEditClick, onDeleteClick }) {
   return (
     <section className="rounded-[1.75rem] border border-white/10 bg-slate-900/75 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -80,7 +80,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
             return (
               <article
                 key={expense.id}
-                className="rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
+                className="group rounded-[1.75rem] border border-white/10 bg-slate-950/60 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.28)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-500/30 hover:bg-slate-950/80 hover:shadow-[0_26px_60px_rgba(2,6,23,0.38)]"
               >
                 <div className="flex items-start gap-3 sm:gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl shadow-inner shadow-black/10 sm:h-14 sm:w-14 sm:text-2xl">
@@ -89,6 +89,9 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
 
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold tracking-tight text-white sm:text-lg">{expense.category || "Uncategorized"}</p>
+                    {expense.note && (
+                      <p className="mt-1 text-xs text-slate-500">{expense.note}</p>
+                    )}
                     <p className="mt-1 text-sm text-slate-400">Paid by {payer.label}</p>
                     <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
                       <span className="text-base leading-none">{creator.avatar || DEFAULT_AVATAR}</span>
@@ -101,6 +104,32 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
                     <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
                       {formatDate(expense.createdAt)}
                     </p>
+                    {(onEditClick || onDeleteClick) ? (
+                      <div className="mt-3 flex items-center justify-end gap-2 text-xs font-medium opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100 sm:font-semibold">
+                        {onEditClick ? (
+                          <button
+                            type="button"
+                            onClick={() => onEditClick(expense)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-500/0 bg-brand-500/5 px-2.5 py-1.5 text-brand-500/70 transition-all hover:border-brand-500/20 hover:bg-brand-500/10 hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                          >
+                            <span>✏️</span> Edit
+                          </button>
+                        ) : null}
+                        {onDeleteClick ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm("Are you sure you want to delete this expense?")) {
+                                onDeleteClick(expense.id);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/0 bg-rose-500/5 px-2.5 py-1.5 text-rose-500/70 transition-all hover:border-rose-500/20 hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                          >
+                            <span>🗑️</span> Delete
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </article>
