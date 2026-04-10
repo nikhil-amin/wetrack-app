@@ -15,7 +15,7 @@ import { db } from "./firebase";
 const HOUSEHOLD_ID = "wetrack-home";
 const EXPENSES_COLLECTION = "expenses";
 
-export async function createExpense({ amount, category, paidBy, user }) {
+export async function createExpense({ amount, category, note, expenseDate, paidBy, user }) {
   if (!db) {
     throw new Error("Firestore is not configured.");
   }
@@ -27,6 +27,8 @@ export async function createExpense({ amount, category, paidBy, user }) {
   return addDoc(collection(db, EXPENSES_COLLECTION), {
     amount: Number(amount),
     category: category.trim(),
+    note: note?.trim() || "",
+    expenseDate: expenseDate || new Date().toISOString().split("T")[0],
     paidByUserId: paidBy.uid,
     paidByUserEmail: paidBy.email || "",
     createdBy: user.uid,
@@ -64,7 +66,7 @@ export function subscribeToExpenses(onExpenses, onError) {
   );
 }
 
-export async function updateExpense(expenseId, { amount, category, note }) {
+export async function updateExpense(expenseId, { amount, category, note, expenseDate }) {
   if (!db) {
     throw new Error("Firestore is not configured.");
   }
@@ -74,6 +76,7 @@ export async function updateExpense(expenseId, { amount, category, note }) {
     amount: Number(amount),
     category: category.trim(),
     note: note?.trim() || "",
+    expenseDate: expenseDate || new Date().toISOString().split("T")[0],
   });
 }
 

@@ -4,6 +4,13 @@ function EditExpenseModal({ expense, categories, onSave, onCancel }) {
   const [amount, setAmount] = useState(expense?.amount || "");
   const [note, setNote] = useState(expense?.note || "");
   const [category, setCategory] = useState(expense?.category || "Food");
+  const [expenseDate, setExpenseDate] = useState(
+    expense?.expenseDate
+      ? typeof expense.expenseDate === "string"
+        ? expense.expenseDate
+        : expense.expenseDate.toISOString?.().split("T")[0] || new Date().toISOString().split("T")[0]
+      : new Date().toISOString().split("T")[0]
+  );
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const containerRef = useRef(null);
@@ -40,6 +47,7 @@ function EditExpenseModal({ expense, categories, onSave, onCancel }) {
         amount: normalizedAmount,
         category: category.trim(),
         note: note.trim(),
+        expenseDate,
       });
     } catch (error) {
       setErrorMessage(error.message || "Unable to update this expense right now.");
@@ -111,6 +119,17 @@ function EditExpenseModal({ expense, categories, onSave, onCancel }) {
                   </option>
                 ))}
               </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">Expense Date</span>
+              <input
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-white outline-none transition-all duration-200 ease-out focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+                type="date"
+                value={expenseDate}
+                onChange={(event) => setExpenseDate(event.target.value)}
+                required
+              />
             </label>
 
             <label className="block">

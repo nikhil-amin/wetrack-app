@@ -12,11 +12,23 @@ import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/ho
 import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
 import { didCurrentUserPay } from "../utils/expensePerspective";
 
-function isCurrentMonth(timestamp) {
+function getEffectiveDate(expense) {
+  let timestamp = expense?.expenseDate || expense?.createdAt;
+
   const date =
     typeof timestamp?.toDate === "function" ? timestamp.toDate() : timestamp ? new Date(timestamp) : null;
 
   if (!date || Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return date;
+}
+
+function isCurrentMonth(expense) {
+  const date = getEffectiveDate(expense);
+
+  if (!date) {
     return false;
   }
 
@@ -115,7 +127,7 @@ function DashboardPage() {
     ) || null;
   const mergedCategories = mergeCategories(customCategories);
 
-  const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense.createdAt));
+  const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense));
   const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
   const paidByMe = currentMonthExpenses.reduce(
     (sum, expense) => (didCurrentUserPay(expense, user?.uid) ? sum + Number(expense.amount || 0) : sum),
