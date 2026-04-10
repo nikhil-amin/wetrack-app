@@ -84,7 +84,6 @@ function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const spouseMember = householdMembers.find((member) => member.uid && member.uid !== user?.uid) || null;
   const profilesByUserId = householdProfiles.reduce((result, profile) => {
     if (profile.uid) {
       result[profile.uid] = profile;
@@ -93,6 +92,20 @@ function DashboardPage() {
     return result;
   }, {});
   const currentUserProfile = user?.uid ? profilesByUserId[user.uid] : null;
+  const spouseProfile =
+    householdProfiles.find(
+      (profile) =>
+        profile.uid &&
+        profile.uid !== user?.uid &&
+        (!user?.email || profile.email !== user.email)
+    ) || null;
+  const spouseMember =
+    householdMembers.find(
+      (member) =>
+        member.uid &&
+        member.uid !== user?.uid &&
+        (!user?.email || member.email !== user.email)
+    ) || null;
 
   const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense.createdAt));
   const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
@@ -313,7 +326,13 @@ function DashboardPage() {
         </div>
       </section>
 
-      <ExpenseForm onSubmit={handleAddExpense} currentUser={user} spouseMember={spouseMember} />
+      <ExpenseForm
+        onSubmit={handleAddExpense}
+        currentUser={user}
+        currentUserProfile={currentUserProfile}
+        spouseMember={spouseMember}
+        spouseProfile={spouseProfile}
+      />
       <ExpenseList
         expenses={expenses}
         isLoading={isLoading}

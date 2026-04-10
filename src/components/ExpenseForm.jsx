@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const categoryOptions = ["Food", "Travel", "Rent", "Shopping"];
 
-function ExpenseForm({ onSubmit, currentUser, spouseMember }) {
+function ExpenseForm({ onSubmit, currentUser, currentUserProfile, spouseMember, spouseProfile }) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(categoryOptions[0]);
   const [paidByUserId, setPaidByUserId] = useState(currentUser?.uid || "");
@@ -116,11 +116,19 @@ function ExpenseForm({ onSubmit, currentUser, spouseMember }) {
             onChange={(event) => setPaidByUserId(event.target.value)}
           >
             <option value={currentUser?.uid || ""}>
-              {currentUser?.email ? `You (${currentUser.email})` : "You"}
+              {currentUserProfile?.name
+                ? `You (${currentUserProfile.name})`
+                : currentUser?.email
+                  ? `You (${currentUser.email})`
+                  : "You"}
             </option>
-            {spouseMember ? (
-              <option value={spouseMember.uid}>
-                {spouseMember.email ? `Spouse (${spouseMember.email})` : "Spouse"}
+            {spouseMember || spouseProfile ? (
+              <option value={spouseProfile?.uid || spouseMember?.uid || ""}>
+                {spouseProfile?.name
+                  ? `Spouse (${spouseProfile.name})`
+                  : spouseMember?.email
+                    ? `Spouse (${spouseMember.email})`
+                    : "Spouse"}
               </option>
             ) : null}
           </select>
