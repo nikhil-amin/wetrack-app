@@ -1,5 +1,6 @@
 import { getExpenseCreatorDetails, getPaidByDetails } from "../utils/expensePerspective";
 import { DEFAULT_AVATAR } from "../services/users";
+import { getCategoryIcon as getSharedCategoryIcon } from "../constants/categories";
 
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-IN", {
@@ -83,7 +84,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
               >
                 <div className="flex items-start gap-3 sm:gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl shadow-inner shadow-black/10 sm:h-14 sm:w-14 sm:text-2xl">
-                    {getCategoryIcon(expense.category)}
+                    {getSharedCategoryIcon(expense.category)}
                   </div>
 
                   <div className="min-w-0 flex-1">

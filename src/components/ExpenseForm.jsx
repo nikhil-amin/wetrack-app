@@ -1,13 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DEFAULT_CATEGORY_NAME } from "../constants/categories";
 
-const categoryOptions = ["Food", "Travel", "Rent", "Shopping"];
+const ADD_CATEGORY_OPTION = "__add_category__";
 
-function ExpenseForm({ onSubmit, currentUser, currentUserProfile, spouseMember, spouseProfile }) {
+function ExpenseForm({
+  onSubmit,
+  onAddCategory,
+  categories,
+  currentUser,
+  currentUserProfile,
+  spouseMember,
+  spouseProfile,
+}) {
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState(categoryOptions[0]);
+  const [category, setCategory] = useState(DEFAULT_CATEGORY_NAME);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [paidByUserId, setPaidByUserId] = useState(currentUser?.uid || "");
   const [errorMessage, setErrorMessage] = useState("");
+  const [categoryErrorMessage, setCategoryErrorMessage] = useState("");
+  const [isCategoryFormVisible, setIsCategoryFormVisible] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const newCategoryInputRef = useRef(null);
+
+  useEffect(() => {
+    setCategory((currentCategory) =>
+      categories?.some((option) => option.name === currentCategory) ? currentCategory : DEFAULT_CATEGORY_NAME
+    );
+  }, [categories]);
+
+  useEffect(() => {
+    if (isCategoryFormVisible) {
+      newCategoryInputRef.current?.focus();
+    }
+  }, [isCategoryFormVisible]);
 
   useEffect(() => {
     setPaidByUserId((currentValue) => {
@@ -55,12 +81,66 @@ function ExpenseForm({ onSubmit, currentUser, currentUserProfile, spouseMember, 
         paidBy: payer,
       });
       setAmount("");
-      setCategory(categoryOptions[0]);
+      setCategory(DEFAULT_CATEGORY_NAME);
       setPaidByUserId(currentUser?.uid || "");
     } catch (error) {
       setErrorMessage(error.message || "Unable to save this expense right now.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleAddCategory = async () => {
+    const trimmedName = newCategoryName.trim();
+
+    if (!trimmedName) {
+      setCategoryErrorMessage("Please enter a category name.");
+      return;
+    }
+
+    if (categories?.some((option) => option.name.toLowerCase() === trimmedName.toLowerCase())) {
+      setCategoryErrorMessage("This category already exists.");
+      return;
+    }
+
+    try {
+      setIsAddingCategory(true);
+      setCategoryErrorMessage("");
+      await onAddCategory(trimmedName);
+      setCategory(trimmedName);
+      setNewCategoryName("");
+      setIsCategoryFormVisible(false);
+    } catch (error) {
+      setCategoryErrorMessage(error.message || "Unable to add this category right now.");
+    } finally {
+      setIsAddingCategory(false);
+    }
+  };
+
+  const handleCategoryChange = (event) => {
+    const selectedValue = event.target.value;
+
+    if (selectedValue === ADD_CATEGORY_OPTION) {
+      setIsCategoryFormVisible(true);
+      setCategoryErrorMessage("");
+      return;
+    }
+
+    setIsCategoryFormVisible(false);
+    setCategoryErrorMessage("");
+    setCategory(selectedValue);
+  };
+
+  const handleCategoryInputKeyDown = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleAddCategory();
+    }
+
+    if (event.key === "Escape") {
+      setIsCategoryFormVisible(false);
+      setNewCategoryName("");
+      setCategoryErrorMessage("");
     }
   };
 
@@ -98,15 +178,55 @@ function ExpenseForm({ onSubmit, currentUser, currentUserProfile, spouseMember, 
           <select
             className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-white outline-none transition-all duration-200 ease-out focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={handleCategoryChange}
           >
-            {categoryOptions.map((option) => (
-              <option key={option} value={option}>
-                {option}
+            {categories.map((option) => (
+              <option key={option.name} value={option.name}>
+                {option.icon} {option.name}
               </option>
             ))}
+            <option value={ADD_CATEGORY_OPTION}>+ Add Category</option>
           </select>
         </label>
+
+        {isCategoryFormVisible ? (
+          <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4 transition-all duration-200 ease-out">
+            <p className="text-sm font-medium text-slate-300">New category</p>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <input
+                ref={newCategoryInputRef}
+                className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition-all duration-200 ease-out placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+                type="text"
+                placeholder="e.g. Pet care"
+                value={newCategoryName}
+                onChange={(event) => setNewCategoryName(event.target.value)}
+                onKeyDown={handleCategoryInputKeyDown}
+              />
+              <div className="flex gap-3">
+                <button
+                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 font-medium text-white transition-all duration-200 ease-out hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  type="button"
+                  disabled={isAddingCategory}
+                  onClick={handleAddCategory}
+                >
+                  {isAddingCategory ? "Adding..." : "Save"}
+                </button>
+                <button
+                  className="rounded-2xl border border-white/10 bg-transparent px-4 py-3 font-medium text-slate-300 transition-all duration-200 ease-out hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                  type="button"
+                  onClick={() => {
+                    setIsCategoryFormVisible(false);
+                    setNewCategoryName("");
+                    setCategoryErrorMessage("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+            {categoryErrorMessage ? <p className="mt-2 text-sm text-rose-300">{categoryErrorMessage}</p> : null}
+          </div>
+        ) : null}
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Paid by</span>

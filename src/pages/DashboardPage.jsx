@@ -3,6 +3,8 @@ import ExpenseForm from "../components/ExpenseForm";
 import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
 import { useAuth } from "../hooks/useAuth";
+import { mergeCategories } from "../constants/categories";
+import { createCategory, subscribeToCustomCategories } from "../services/categories";
 import { createExpense, subscribeToExpenses } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
 import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
@@ -79,6 +81,7 @@ const summaryCards = [
 function DashboardPage() {
   const { user } = useAuth();
   const [expenses, setExpenses] = useState([]);
+  const [customCategories, setCustomCategories] = useState([]);
   const [householdMembers, setHouseholdMembers] = useState([]);
   const [householdProfiles, setHouseholdProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -106,6 +109,7 @@ function DashboardPage() {
         member.uid !== user?.uid &&
         (!user?.email || member.email !== user.email)
     ) || null;
+  const mergedCategories = mergeCategories(customCategories);
 
   const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense.createdAt));
   const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
@@ -158,6 +162,20 @@ function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = subscribeToCustomCategories(
+      HOUSEHOLD_ID,
+      (nextCategories) => {
+        setCustomCategories(nextCategories);
+      },
+      (error) => {
+        setErrorMessage(error.message || "Unable to load categories right now.");
+      }
+    );
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     const unsubscribe = subscribeToHouseholdMembers(
       (members) => {
         setHouseholdMembers(members);
@@ -201,6 +219,18 @@ function DashboardPage() {
 
     await createExpense({
       ...expenseInput,
+      user,
+    });
+  };
+
+  const handleAddCategory = async (categoryName) => {
+    if (!user) {
+      throw new Error("You need to be signed in to add a category.");
+    }
+
+    await createCategory({
+      name: categoryName,
+      householdId: HOUSEHOLD_ID,
       user,
     });
   };
@@ -328,6 +358,8 @@ function DashboardPage() {
 
       <ExpenseForm
         onSubmit={handleAddExpense}
+        onAddCategory={handleAddCategory}
+        categories={mergedCategories}
         currentUser={user}
         currentUserProfile={currentUserProfile}
         spouseMember={spouseMember}
