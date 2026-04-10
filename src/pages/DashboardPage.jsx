@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import ExpenseForm from "../components/ExpenseForm";
+import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
 import { useAuth } from "../hooks/useAuth";
 import { createExpense, subscribeToExpenses } from "../services/expenses";
@@ -33,6 +34,25 @@ function formatSettlementCurrency(value) {
     currency: "INR",
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
+}
+
+function getTopCategory(expenses) {
+  const totals = expenses.reduce((result, expense) => {
+    const category = expense.category || "Uncategorized";
+    result[category] = (result[category] || 0) + Number(expense.amount || 0);
+    return result;
+  }, {});
+
+  return Object.entries(totals).reduce(
+    (highest, [category, amount]) => {
+      if (amount > highest.amount) {
+        return { category, amount };
+      }
+
+      return highest;
+    },
+    { category: "", amount: 0 }
+  );
 }
 
 const summaryCards = [
@@ -86,9 +106,13 @@ function DashboardPage() {
   );
   const equalShare = totalSpent / 2;
   const balanceAmount = Math.abs(paidByMe - equalShare);
+  const topCategory = getTopCategory(currentMonthExpenses);
+  const contributionLeader = paidByMe === paidBySpouse ? "" : paidByMe > paidBySpouse ? "You" : "Spouse";
+  const contributionDifference = Math.abs(paidByMe - paidBySpouse);
 
   let settlementMessage = "All settled";
   let settlementTone = "bg-emerald-500/10 text-emerald-200 border-emerald-500/20";
+  let contributionMessage = "You and your spouse have contributed equally so far this month.";
 
   if (paidByMe > equalShare) {
     settlementMessage = `Spouse owes you ${formatSettlementCurrency(balanceAmount)}`;
@@ -96,6 +120,12 @@ function DashboardPage() {
   } else if (paidBySpouse > equalShare) {
     settlementMessage = `You owe spouse ${formatSettlementCurrency(balanceAmount)}`;
     settlementTone = "bg-amber-500/10 text-amber-100 border-amber-500/20";
+  }
+
+  if (contributionLeader) {
+    contributionMessage = `${contributionLeader} contributed ${formatCurrency(contributionDifference)} more than ${
+      contributionLeader === "You" ? "spouse" : "you"
+    } this month.`;
   }
 
   useEffect(() => {
@@ -223,6 +253,49 @@ function DashboardPage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <ExpenseChart expenses={currentMonthExpenses} />
+
+      <section className="rounded-[1.75rem] border border-white/10 bg-slate-900/75 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.5)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8 lg:col-span-2">
+        <div className="mb-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Insights</p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">What stands out</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-400">A quick read on where the month is leaning.</p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="rounded-3xl border border-white/10 bg-slate-950/55 p-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Top category</p>
+            <p className="mt-3 text-lg font-semibold text-white sm:text-xl">
+              {topCategory.category
+                ? (
+                  <>
+                    You spent most on <span className="text-brand-400">{topCategory.category}</span> this month.
+                  </>
+                )
+                : "No category data yet for this month."}
+            </p>
+            {topCategory.category ? (
+              <p className="mt-3 text-sm text-slate-400">
+                Total in this category: <span className="font-semibold text-slate-100">{formatCurrency(topCategory.amount)}</span>
+              </p>
+            ) : null}
+          </article>
+
+          <article className="rounded-3xl border border-white/10 bg-slate-950/55 p-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Contribution compare</p>
+            <p className="mt-3 text-lg font-semibold text-white sm:text-xl">{contributionMessage}</p>
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              <span className="rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1.5 text-brand-100">
+                You: <span className="font-semibold">{formatCurrency(paidByMe)}</span>
+              </span>
+              <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">
+                Spouse: <span className="font-semibold">{formatCurrency(paidBySpouse)}</span>
+              </span>
+            </div>
+          </article>
         </div>
       </section>
 
