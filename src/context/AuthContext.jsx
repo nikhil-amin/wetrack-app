@@ -8,6 +8,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { auth, hasFirebaseConfig } from "../services/firebase";
+import { createUserProfile, DEFAULT_AVATAR } from "../services/users";
 
 export const AuthContext = createContext(null);
 
@@ -31,14 +32,21 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, []);
 
-  const signup = async (email, password) => {
+  const signup = async (name, email, password) => {
     if (!auth) {
       throw new Error("Firebase authentication is not configured.");
     }
 
     setAuthError("");
     await setPersistence(auth, browserLocalPersistence);
-    return createUserWithEmailAndPassword(auth, email, password);
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+
+    await createUserProfile(credential.user, {
+      name,
+      avatar: DEFAULT_AVATAR,
+    });
+
+    return credential;
   };
 
   const login = async (email, password) => {

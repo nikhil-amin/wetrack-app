@@ -22,9 +22,19 @@ export function getPaidByLabel(expense, currentUserId) {
   return didCurrentUserPay(expense, currentUserId) ? "You" : "Spouse";
 }
 
-export function getPaidByDetails(expense, currentUserId) {
+export function getPaidByDetails(expense, currentUserId, payerProfile) {
   return {
     label: getPaidByLabel(expense, currentUserId),
+    avatar: payerProfile?.avatar || "",
+    name: payerProfile?.name || "",
     email: expense.paidByUserEmail || expense.createdByEmail || expense.userEmail || "",
+  };
+}
+
+export function getExpenseCreatorDetails(expense, creatorProfile) {
+  return {
+    avatar: creatorProfile?.avatar || "",
+    name: creatorProfile?.name || "",
+    email: creatorProfile?.email || expense.createdByEmail || expense.userEmail || "",
   };
 }

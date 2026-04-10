@@ -1,4 +1,5 @@
-import { getPaidByDetails } from "../utils/expensePerspective";
+import { getExpenseCreatorDetails, getPaidByDetails } from "../utils/expensePerspective";
+import { DEFAULT_AVATAR } from "../services/users";
 
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-IN", {
@@ -37,7 +38,7 @@ function getCategoryIcon(category) {
   }
 }
 
-function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
+function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profilesByUserId }) {
   return (
     <section className="rounded-[1.75rem] border border-white/10 bg-slate-900/75 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -72,7 +73,8 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
       {!isLoading && expenses.length > 0 ? (
         <div className="space-y-4">
           {expenses.map((expense) => {
-            const payer = getPaidByDetails(expense, currentUserId);
+            const payer = getPaidByDetails(expense, currentUserId, profilesByUserId?.[expense.paidByUserId]);
+            const creator = getExpenseCreatorDetails(expense, profilesByUserId?.[expense.createdBy]);
 
             return (
               <article
@@ -87,7 +89,10 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold tracking-tight text-white sm:text-lg">{expense.category || "Uncategorized"}</p>
                     <p className="mt-1 text-sm text-slate-400">Paid by {payer.label}</p>
-                    {payer.email ? <p className="mt-1 text-xs text-slate-500">{payer.email}</p> : null}
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
+                      <span className="text-base leading-none">{creator.avatar || DEFAULT_AVATAR}</span>
+                      <span>{creator.name || creator.email || "Unknown user"}</span>
+                    </div>
                   </div>
 
                   <div className="shrink-0 text-right">

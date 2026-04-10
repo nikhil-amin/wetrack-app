@@ -4,6 +4,7 @@ import ExpenseList from "../components/ExpenseList";
 import { useAuth } from "../hooks/useAuth";
 import { createExpense, subscribeToExpenses } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
+import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
 import { didCurrentUserPay } from "../utils/expensePerspective";
 
 function isCurrentMonth(timestamp) {
@@ -59,10 +60,19 @@ function DashboardPage() {
   const { user } = useAuth();
   const [expenses, setExpenses] = useState([]);
   const [householdMembers, setHouseholdMembers] = useState([]);
+  const [householdProfiles, setHouseholdProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const spouseMember = householdMembers.find((member) => member.uid && member.uid !== user?.uid) || null;
+  const profilesByUserId = householdProfiles.reduce((result, profile) => {
+    if (profile.uid) {
+      result[profile.uid] = profile;
+    }
+
+    return result;
+  }, {});
+  const currentUserProfile = user?.uid ? profilesByUserId[user.uid] : null;
 
   const currentMonthExpenses = expenses.filter((expense) => isCurrentMonth(expense.createdAt));
   const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
@@ -118,6 +128,20 @@ function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = subscribeToHouseholdProfiles(
+      HOUSEHOLD_ID,
+      (profiles) => {
+        setHouseholdProfiles(profiles);
+      },
+      (error) => {
+        setErrorMessage(error.message || "Unable to load user profiles right now.");
+      }
+    );
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     if (!user) {
       return;
     }
@@ -150,9 +174,17 @@ function DashboardPage() {
         <div className="flex flex-col gap-6 sm:gap-8">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Dashboard</p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Welcome back{user?.email ? `, ${user.email}` : ""}.
-            </h1>
+            <div className="mt-3 flex items-center gap-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-3xl border border-white/10 bg-white/5 text-3xl">
+                {currentUserProfile?.avatar || "🧑"}
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  Welcome back{currentUserProfile?.name ? `, ${currentUserProfile.name}` : user?.email ? `, ${user.email}` : ""}.
+                </h1>
+                <p className="mt-1 text-sm text-slate-400">{currentUserProfile?.name ? user?.email || "" : ""}</p>
+              </div>
+            </div>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
               Track shared household spending in real time and keep one clean source of truth for the home.
             </p>
@@ -214,6 +246,7 @@ function DashboardPage() {
         isLoading={isLoading}
         errorMessage={errorMessage}
         currentUserId={user?.uid}
+        profilesByUserId={profilesByUserId}
       />
     </div>
   );

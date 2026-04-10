@@ -19,6 +19,7 @@ function getAuthMessage(error) {
 function SignupPage() {
   const { authError, clearAuthError, hasFirebaseConfig, isReady, signup, user } = useAuth();
   const navigate = useNavigate();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -35,7 +36,7 @@ function SignupPage() {
       setIsSubmitting(true);
       setErrorMessage("");
       clearAuthError();
-      await signup(email, password);
+      await signup(name, email, password);
       navigate("/dashboard", { replace: true });
     } catch (error) {
       setErrorMessage(getAuthMessage(error));
@@ -69,6 +70,18 @@ function SignupPage() {
             {errorMessage}
           </div>
         ) : null}
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-300">Name</span>
+          <input
+            className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3.5 text-white outline-none transition duration-200 placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
+            type="text"
+            placeholder="Your name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
+        </label>
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">Email</span>
