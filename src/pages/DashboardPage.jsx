@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import CategoryManager from "../components/CategoryManager";
+import HouseholdHeader from "../components/HouseholdHeader";
+import HouseholdSetupModal from "../components/HouseholdSetupModal";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
@@ -9,7 +11,8 @@ import { mergeCategories } from "../constants/categories";
 import { createCategory, subscribeToCustomCategories } from "../services/categories";
 import { createExpense, subscribeToExpenses, updateExpense, deleteExpense } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
-import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
+import { subscribeToUserProfile, subscribeToHouseholdProfiles } from "../services/users";
+import { subscribeToHouseholdDetails } from "../services/households";
 import { didCurrentUserPay } from "../utils/expensePerspective";
 
 function getEffectiveDate(expense) {
@@ -94,6 +97,10 @@ const summaryCards = [
 
 function DashboardPage() {
   const { user } = useAuth();
+  const [currentUserProfile, setCurrentUserProfile] = useState(null);
+  const [household, setHousehold] = useState(null);
+  const [isHouseholdLoading, setIsHouseholdLoading] = useState(true);
+  const [showHouseholdSetup, setShowHouseholdSetup] = useState(false);
   const [expenses, setExpenses] = useState([]);
   const [customCategories, setCustomCategories] = useState([]);
   const [householdMembers, setHouseholdMembers] = useState([]);
@@ -110,7 +117,6 @@ function DashboardPage() {
 
     return result;
   }, {});
-  const currentUserProfile = user?.uid ? profilesByUserId[user.uid] : null;
   const spouseProfile =
     householdProfiles.find(
       (profile) =>
@@ -162,7 +168,65 @@ function DashboardPage() {
   }
 
   useEffect(() => {
+    if (!user?.uid) {
+      setCurrentUserProfile(null);
+      return;
+    }
+
+    console.log("Subscribing to current user profile:", user.uid);
+    const unsubscribe = subscribeToUserProfile(
+      user.uid,
+      (profile) => {
+        console.log("Current user profile loaded:", profile);
+        setCurrentUserProfile(profile);
+        // Show household setup modal if user doesn't have a household
+        if (!profile?.householdId) {
+          setShowHouseholdSetup(true);
+        } else {
+          setShowHouseholdSetup(false);
+        }
+      },
+      (error) => {
+        console.error("Failed to load user profile:", error);
+      }
+    );
+
+    return unsubscribe;
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHousehold(null);
+      setIsHouseholdLoading(false);
+      return;
+    }
+
+    console.log("Subscribing to household:", currentUserProfile.householdId);
+    const unsubscribe = subscribeToHouseholdDetails(
+      currentUserProfile.householdId,
+      (nextHousehold) => {
+        console.log("Household loaded:", nextHousehold);
+        setHousehold(nextHousehold);
+        setIsHouseholdLoading(false);
+      },
+      (error) => {
+        console.error("Failed to load household details:", error);
+        setIsHouseholdLoading(false);
+      }
+    );
+
+    return unsubscribe;
+  }, [currentUserProfile?.householdId]);
+
+  useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setExpenses([]);
+      setIsLoading(false);
+      return;
+    }
+
     const unsubscribe = subscribeToExpenses(
+      currentUserProfile.householdId,
       (nextExpenses) => {
         setExpenses(nextExpenses);
         setIsLoading(false);
@@ -175,11 +239,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setCustomCategories([]);
+      return;
+    }
+
     const unsubscribe = subscribeToCustomCategories(
-      HOUSEHOLD_ID,
+      currentUserProfile.householdId,
       (nextCategories) => {
         setCustomCategories(nextCategories);
       },
@@ -189,10 +258,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHouseholdMembers([]);
+      return;
+    }
+
     const unsubscribe = subscribeToHouseholdMembers(
+      currentUserProfile.householdId,
       (members) => {
         setHouseholdMembers(members);
       },
@@ -202,11 +277,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHouseholdProfiles([]);
+      return;
+    }
+
     const unsubscribe = subscribeToHouseholdProfiles(
-      HOUSEHOLD_ID,
+      currentUserProfile.householdId,
       (profiles) => {
         setHouseholdProfiles(profiles);
       },
@@ -216,17 +296,17 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !currentUserProfile?.householdId) {
       return;
     }
 
-    syncHouseholdMember(user).catch((error) => {
+    syncHouseholdMember(user, currentUserProfile.householdId).catch((error) => {
       setErrorMessage(error.message || "Unable to sync your household profile right now.");
     });
-  }, [user]);
+  }, [user, currentUserProfile?.householdId]);
 
   useEffect(() => {
     if (!isCategoryManagerOpen) {
@@ -251,9 +331,14 @@ function DashboardPage() {
       throw new Error("You need to be signed in to add an expense.");
     }
 
+    if (!currentUserProfile?.householdId) {
+      throw new Error("Household is missing.");
+    }
+
     await createExpense({
       ...expenseInput,
       user,
+      householdId: currentUserProfile.householdId,
     });
   };
 
@@ -271,9 +356,13 @@ function DashboardPage() {
       throw new Error("You need to be signed in to add a category.");
     }
 
+    if (!currentUserProfile?.householdId) {
+      throw new Error("Household is missing.");
+    }
+
     await createCategory({
       name: categoryName,
-      householdId: HOUSEHOLD_ID,
+      householdId: currentUserProfile.householdId,
       user,
     });
   };
@@ -304,10 +393,12 @@ function DashboardPage() {
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
               Track shared household spending in real time and keep one clean source of truth for the home.
             </p>
+
+            <div className="mt-6">
+              <HouseholdHeader household={household} isLoading={isHouseholdLoading} />
+            </div>
+
             <div className="mt-5 flex flex-wrap gap-3">
-              <p className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
-                Household: wetrack-home
-              </p>
               <button
                 className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-500/20"
                 type="button"
@@ -454,7 +545,7 @@ function DashboardPage() {
             <div id="manage-categories-title" className="sr-only">
               Manage Categories
             </div>
-            <CategoryManager householdId={HOUSEHOLD_ID} />
+            <CategoryManager householdId={currentUserProfile?.householdId} />
           </div>
         </div>
       ) : null}
@@ -465,6 +556,17 @@ function DashboardPage() {
           categories={mergedCategories}
           onSave={handleEditExpense}
           onCancel={() => setEditingExpense(null)}
+        />
+      ) : null}
+
+      {showHouseholdSetup && user?.uid ? (
+        <HouseholdSetupModal
+          userId={user.uid}
+          onSuccess={() => {
+            setShowHouseholdSetup(false);
+            // Profile will update automatically via subscription
+          }}
+          onClose={() => setShowHouseholdSetup(false)}
         />
       ) : null}
     </div>

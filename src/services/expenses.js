@@ -12,12 +12,15 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 
-const HOUSEHOLD_ID = "wetrack-home";
 const EXPENSES_COLLECTION = "expenses";
 
-export async function createExpense({ amount, category, note, expenseDate, paidBy, user }) {
+export async function createExpense({ amount, category, note, expenseDate, paidBy, user, householdId }) {
   if (!db) {
     throw new Error("Firestore is not configured.");
+  }
+
+  if (!householdId) {
+    throw new Error("Household ID is missing.");
   }
 
   if (!paidBy?.uid) {
@@ -33,20 +36,25 @@ export async function createExpense({ amount, category, note, expenseDate, paidB
     paidByUserEmail: paidBy.email || "",
     createdBy: user.uid,
     createdByEmail: user.email || "",
-    householdId: HOUSEHOLD_ID,
+    householdId,
     createdAt: serverTimestamp(),
   });
 }
 
-export function subscribeToExpenses(onExpenses, onError) {
+export function subscribeToExpenses(householdId, onExpenses, onError) {
   if (!db) {
     onError?.(new Error("Firestore is not configured."));
     return () => {};
   }
 
+  if (!householdId) {
+    onExpenses?.([]);
+    return () => {};
+  }
+
   const expensesQuery = query(
     collection(db, EXPENSES_COLLECTION),
-    where("householdId", "==", HOUSEHOLD_ID),
+    where("householdId", "==", householdId),
     orderBy("createdAt", "desc")
   );
 
@@ -88,5 +96,3 @@ export async function deleteExpense(expenseId) {
   const docRef = doc(db, EXPENSES_COLLECTION, expenseId);
   return deleteDoc(docRef);
 }
-
-export { HOUSEHOLD_ID };

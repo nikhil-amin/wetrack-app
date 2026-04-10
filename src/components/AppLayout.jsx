@@ -65,6 +65,11 @@ function AppLayout() {
               Dashboard
             </NavLink>
             {user ? (
+              <NavLink to="/members" className={navLinkClassName}>
+                Members
+              </NavLink>
+            ) : null}
+            {user ? (
               <NavLink to="/profile" className={navLinkClassName}>
                 <span className="inline-flex items-center gap-2">
                   <span>{profile?.avatar || DEFAULT_AVATAR}</span>

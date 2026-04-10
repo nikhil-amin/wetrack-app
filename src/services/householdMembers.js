@@ -1,10 +1,9 @@
 import { collection, doc, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase";
-import { HOUSEHOLD_ID } from "./expenses";
 
 const HOUSEHOLD_MEMBERS_COLLECTION = "householdMembers";
 
-export async function syncHouseholdMember(user) {
+export async function syncHouseholdMember(user, householdId) {
   if (!db) {
     throw new Error("Firestore is not configured.");
   }
@@ -13,10 +12,14 @@ export async function syncHouseholdMember(user) {
     return;
   }
 
+  if (!householdId) {
+    throw new Error("Household ID is missing.");
+  }
+
   await setDoc(
     doc(db, HOUSEHOLD_MEMBERS_COLLECTION, user.uid),
     {
-      householdId: HOUSEHOLD_ID,
+      householdId,
       uid: user.uid,
       email: user.email || "",
       updatedAt: serverTimestamp(),
@@ -25,15 +28,20 @@ export async function syncHouseholdMember(user) {
   );
 }
 
-export function subscribeToHouseholdMembers(onMembers, onError) {
+export function subscribeToHouseholdMembers(householdId, onMembers, onError) {
   if (!db) {
     onError?.(new Error("Firestore is not configured."));
     return () => {};
   }
 
+  if (!householdId) {
+    onMembers?.([]);
+    return () => {};
+  }
+
   const membersQuery = query(
     collection(db, HOUSEHOLD_MEMBERS_COLLECTION),
-    where("householdId", "==", HOUSEHOLD_ID)
+    where("householdId", "==", householdId)
   );
 
   return onSnapshot(
