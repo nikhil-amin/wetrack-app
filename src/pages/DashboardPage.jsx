@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from "react";
+import CategoryManager from "../components/CategoryManager";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
@@ -86,6 +87,7 @@ function DashboardPage() {
   const [householdProfiles, setHouseholdProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
 
   const profilesByUserId = householdProfiles.reduce((result, profile) => {
     if (profile.uid) {
@@ -212,6 +214,24 @@ function DashboardPage() {
     });
   }, [user]);
 
+  useEffect(() => {
+    if (!isCategoryManagerOpen) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsCategoryManagerOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isCategoryManagerOpen]);
+
   const handleAddExpense = async (expenseInput) => {
     if (!user) {
       throw new Error("You need to be signed in to add an expense.");
@@ -261,9 +281,20 @@ function DashboardPage() {
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
               Track shared household spending in real time and keep one clean source of truth for the home.
             </p>
-            <p className="mt-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
-              Household: wetrack-home
-            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <p className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
+                Household: wetrack-home
+              </p>
+              <button
+                className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={isCategoryManagerOpen}
+                onClick={() => setIsCategoryManagerOpen(true)}
+              >
+                Manage Categories
+              </button>
+            </div>
           </div>
 
           <div>
@@ -372,6 +403,36 @@ function DashboardPage() {
         currentUserId={user?.uid}
         profilesByUserId={profilesByUserId}
       />
+
+      {isCategoryManagerOpen ? (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 px-4 py-6 backdrop-blur-sm"
+          role="presentation"
+          onClick={() => setIsCategoryManagerOpen(false)}
+        >
+          <div
+            className="w-full max-w-3xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manage-categories-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-4 flex justify-end">
+              <button
+                className="rounded-full border border-white/10 bg-slate-900/85 px-4 py-2 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                type="button"
+                onClick={() => setIsCategoryManagerOpen(false)}
+              >
+                Close
+              </button>
+            </div>
+            <div id="manage-categories-title" className="sr-only">
+              Manage Categories
+            </div>
+            <CategoryManager householdId={HOUSEHOLD_ID} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

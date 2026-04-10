@@ -1,9 +1,12 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   onSnapshot,
   query,
   serverTimestamp,
+  setDoc,
   where,
 } from "firebase/firestore";
 import { db } from "./firebase";
@@ -78,4 +81,40 @@ export function subscribeToCustomCategories(householdId, onCategories, onError) 
       onError?.(error);
     }
   );
+}
+
+export async function updateCategory(categoryId, updates) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  if (!categoryId) {
+    throw new Error("Category is missing.");
+  }
+
+  const trimmedName = updates?.name?.trim();
+
+  if (!trimmedName) {
+    throw new Error("Category name is required.");
+  }
+
+  await setDoc(
+    doc(db, CATEGORIES_COLLECTION, categoryId),
+    {
+      name: trimmedName,
+    },
+    { merge: true }
+  );
+}
+
+export async function deleteCategory(categoryId) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  if (!categoryId) {
+    throw new Error("Category is missing.");
+  }
+
+  await deleteDoc(doc(db, CATEGORIES_COLLECTION, categoryId));
 }
