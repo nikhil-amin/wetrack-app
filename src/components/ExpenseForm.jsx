@@ -198,7 +198,7 @@ function ExpenseForm({
         {isCategoryFormVisible ? (
           <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4 transition-all duration-200 ease-out">
             <p className="text-sm font-medium text-slate-300">New category</p>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
               <input
                 ref={newCategoryInputRef}
                 className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition-all duration-200 ease-out placeholder:text-slate-500 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20"
@@ -208,9 +208,9 @@ function ExpenseForm({
                 onChange={(event) => setNewCategoryName(event.target.value)}
                 onKeyDown={handleCategoryInputKeyDown}
               />
-              <div className="flex gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <button
-                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 font-medium text-white transition-all duration-200 ease-out hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="min-h-[44px] rounded-2xl border border-white/10 bg-white/5 px-4 py-3 font-medium text-white transition-all duration-200 ease-out hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                   type="button"
                   disabled={isAddingCategory}
                   onClick={handleAddCategory}
@@ -218,7 +218,7 @@ function ExpenseForm({
                   {isAddingCategory ? "Adding..." : "Save"}
                 </button>
                 <button
-                  className="rounded-2xl border border-white/10 bg-transparent px-4 py-3 font-medium text-slate-300 transition-all duration-200 ease-out hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                  className="min-h-[44px] rounded-2xl border border-white/10 bg-transparent px-4 py-3 font-medium text-slate-300 transition-all duration-200 ease-out hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
                   type="button"
                   onClick={() => {
                     setIsCategoryFormVisible(false);

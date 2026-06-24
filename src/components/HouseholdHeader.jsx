@@ -53,7 +53,7 @@ function HouseholdHeader({ household, isLoading = false }) {
 
         <button
           onClick={handleCopyInviteCode}
-          className="inline-flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2.5 text-sm font-semibold text-brand-100 transition-all duration-200 hover:border-brand-500/40 hover:bg-brand-500/20 active:scale-95 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+          className="inline-flex w-full items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2.5 text-sm font-semibold text-brand-100 transition-all duration-200 hover:border-brand-500/40 hover:bg-brand-500/20 active:scale-95 focus:outline-none focus:ring-4 focus:ring-brand-500/20 sm:w-auto"
           type="button"
         >
           <span className="text-lg">{'🔗'}</span>

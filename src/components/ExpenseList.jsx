@@ -113,18 +113,18 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
                       </div>
                     </div>
 
-                    <div className="shrink-0 text-right">
+                    <div className="shrink-0 text-right min-w-[120px] sm:min-w-[140px]">
                       <p className="text-base font-bold tracking-tight text-white sm:text-xl">{formatCurrency(expense.amount)}</p>
                       <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
                         {formatDate(getEffectiveDate(expense))}
                       </p>
                       {(onEditClick || onDeleteClick) ? (
-                        <div className="mt-3 flex items-center justify-end gap-2 text-xs font-medium opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100 sm:font-semibold">
+                        <div className="mt-3 flex flex-col items-end justify-end gap-3 text-sm sm:flex-row sm:gap-2 sm:text-xs font-semibold">
                           {onEditClick ? (
                             <button
                               type="button"
                               onClick={() => onEditClick(expense)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-500/0 bg-brand-500/5 px-2.5 py-1.5 text-brand-500/70 transition-all hover:border-brand-500/20 hover:bg-brand-500/10 hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-brand-500/0 bg-brand-500/10 px-4 py-3 text-brand-500 transition-all hover:border-brand-500/20 hover:bg-brand-500/15 hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                             >
                               <span>✏️</span> Edit
                             </button>
@@ -137,7 +137,7 @@ function ExpenseList({ expenses, isLoading, errorMessage, currentUserId, profile
                                   onDeleteClick(expense.id);
                                 }
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/0 bg-rose-500/5 px-2.5 py-1.5 text-rose-500/70 transition-all hover:border-rose-500/20 hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-rose-500/0 bg-rose-500/10 px-4 py-3 text-rose-300 transition-all hover:border-rose-500/20 hover:bg-rose-500/15 hover:text-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
                             >
                               <span>🗑️</span> Delete
                             </button>

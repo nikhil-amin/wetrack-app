@@ -25,7 +25,7 @@ function CreateHouseholdModal({ isOpen, onClose, onSubmit, isSubmitting = false 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-x-hidden bg-black/50 px-4 py-6">
       <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-2xl">
         <h2 className="mb-2 text-2xl font-bold text-white">Create Your Household</h2>
         <p className="mb-6 text-sm text-slate-400">

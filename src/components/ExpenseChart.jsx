@@ -42,7 +42,7 @@ function ExpenseChart({ expenses }) {
           No data available
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid gap-6 grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] max-w-full">
           <div className="h-72 rounded-3xl border border-white/10 bg-slate-950/40 p-3 sm:h-80 sm:p-4">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -50,8 +50,9 @@ function ExpenseChart({ expenses }) {
                   data={chartData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={68}
-                  outerRadius={110}
+                  innerRadius="40%"
+                  outerRadius="70%"
+                  minAngle={10}
                   dataKey="value"
                   nameKey="name"
                   paddingAngle={3}
@@ -70,7 +71,7 @@ function ExpenseChart({ expenses }) {
                   }}
                   itemStyle={{ color: "#e2e8f0" }}
                 />
-                <Legend />
+                <Legend verticalAlign="bottom" height={36} />
               </PieChart>
             </ResponsiveContainer>
           </div>

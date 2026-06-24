@@ -148,7 +148,7 @@ function CategoryManager({ householdId }) {
                       onChange={(event) => setEditingName(event.target.value)}
                       onKeyDown={(event) => handleEditInputKeyDown(event, category.id)}
                     />
-                    <div className="flex gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row">
                       <button
                         className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 font-medium text-white transition-all duration-200 ease-out hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                         type="button"
@@ -169,7 +169,7 @@ function CategoryManager({ householdId }) {
                 ) : (
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-base font-semibold text-white">{category.name}</p>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row">
                       <button
                         className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition-all duration-200 ease-out hover:bg-white/10 focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                         type="button"

@@ -35,7 +35,7 @@ function HouseholdSetupModal({ userId, onSuccess, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-x-hidden bg-black/50 px-4 py-6">
       <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-2xl">
         {mode === "choose" ? (
           <>

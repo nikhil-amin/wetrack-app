@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import { DEFAULT_AVATAR, subscribeToUserProfile } from "../services/users";
 
 const navLinkClassName = ({ isActive }) =>
-  `rounded-full px-4 py-3 text-sm font-semibold transition duration-200 ${
+  `w-full rounded-full px-4 py-3 text-center text-sm font-semibold transition duration-200 sm:w-auto ${
     isActive
       ? "bg-brand-600 text-white shadow-[0_12px_32px_rgba(20,184,122,0.3)]"
       : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -35,7 +35,7 @@ function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/70 backdrop-blur-2xl">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-white">
@@ -50,7 +50,7 @@ function AppLayout() {
             </span>
           </Link>
 
-          <nav className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end lg:w-auto">
+          <nav className="grid w-full gap-2 sm:flex sm:justify-end lg:w-auto lg:gap-2">
             {!user ? (
               <>
                 <NavLink to="/login" className={navLinkClassName}>

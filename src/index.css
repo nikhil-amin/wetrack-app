@@ -26,6 +26,12 @@ body {
     radial-gradient(circle at top, rgba(20, 184, 122, 0.16), transparent 24%),
     radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12), transparent 22%),
     linear-gradient(180deg, #020617 0%, #07111f 48%, #020617 100%);
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 a {
