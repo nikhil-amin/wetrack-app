@@ -11,7 +11,7 @@ export function didCurrentUserPay(expense, currentUserId) {
     return expense.createdBy === currentUserId;
   }
 
-  if (expense.paidBy === "spouse") {
+  if (expense.paidBy === "member") {
     return expense.createdBy !== currentUserId;
   }
 
@@ -19,7 +19,7 @@ export function didCurrentUserPay(expense, currentUserId) {
 }
 
 export function getPaidByLabel(expense, currentUserId) {
-  return didCurrentUserPay(expense, currentUserId) ? "You" : "Spouse";
+  return didCurrentUserPay(expense, currentUserId) ? "You" : "Partner";
 }
 
 export function getPaidByDetails(expense, currentUserId, payerProfile) {

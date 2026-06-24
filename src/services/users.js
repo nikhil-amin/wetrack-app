@@ -3,7 +3,6 @@ import { db } from "./firebase";
 
 const USERS_COLLECTION = "users";
 const DEFAULT_AVATAR = "🧑";
-const HOUSEHOLD_ID = "wetrack-home";
 
 export async function createUserProfile(user, profileInput) {
   if (!db) {
@@ -25,7 +24,6 @@ export async function createUserProfile(user, profileInput) {
     name,
     email: user.email || "",
     avatar: profileInput?.avatar || DEFAULT_AVATAR,
-    householdId: HOUSEHOLD_ID,
     updatedAt: serverTimestamp(),
   });
 }
@@ -111,4 +109,4 @@ export async function updateUserProfile(uid, updates) {
   await setDoc(doc(db, USERS_COLLECTION, uid), nextUpdates, { merge: true });
 }
 
-export { DEFAULT_AVATAR, HOUSEHOLD_ID };
+export { DEFAULT_AVATAR };

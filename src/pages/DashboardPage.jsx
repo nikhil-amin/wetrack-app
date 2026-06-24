@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import CategoryManager from "../components/CategoryManager";
+import HouseholdHeader from "../components/HouseholdHeader";
+import HouseholdSetupModal from "../components/HouseholdSetupModal";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseChart from "../components/ExpenseChart";
 import ExpenseList from "../components/ExpenseList";
@@ -9,7 +11,8 @@ import { mergeCategories } from "../constants/categories";
 import { createCategory, subscribeToCustomCategories } from "../services/categories";
 import { createExpense, subscribeToExpenses, updateExpense, deleteExpense } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
-import { HOUSEHOLD_ID, subscribeToHouseholdProfiles } from "../services/users";
+import { subscribeToUserProfile, subscribeToHouseholdProfiles } from "../services/users";
+import { ensureInviteCodeLookup, subscribeToHouseholdDetails } from "../services/households";
 import { didCurrentUserPay } from "../utils/expensePerspective";
 
 function getEffectiveDate(expense) {
@@ -85,8 +88,8 @@ const summaryCards = [
     accent: "border-brand-500/20 bg-brand-500/10",
   },
   {
-    key: "spouse",
-    label: "Spouse Paid",
+    key: "partner",
+    label: "Partner Paid",
     icon: "◇",
     accent: "border-cyan-500/20 bg-cyan-500/10",
   },
@@ -94,6 +97,10 @@ const summaryCards = [
 
 function DashboardPage() {
   const { user } = useAuth();
+  const [currentUserProfile, setCurrentUserProfile] = useState(null);
+  const [household, setHousehold] = useState(null);
+  const [isHouseholdLoading, setIsHouseholdLoading] = useState(true);
+  const [showHouseholdSetup, setShowHouseholdSetup] = useState(false);
   const [expenses, setExpenses] = useState([]);
   const [customCategories, setCustomCategories] = useState([]);
   const [householdMembers, setHouseholdMembers] = useState([]);
@@ -110,15 +117,14 @@ function DashboardPage() {
 
     return result;
   }, {});
-  const currentUserProfile = user?.uid ? profilesByUserId[user.uid] : null;
-  const spouseProfile =
+  const partnerProfile =
     householdProfiles.find(
       (profile) =>
         profile.uid &&
         profile.uid !== user?.uid &&
         (!user?.email || profile.email !== user.email)
     ) || null;
-  const spouseMember =
+  const partnerMember =
     householdMembers.find(
       (member) =>
         member.uid &&
@@ -140,29 +146,97 @@ function DashboardPage() {
   const equalShare = totalSpent / 2;
   const balanceAmount = Math.abs(paidByMe - equalShare);
   const topCategory = getTopCategory(currentMonthExpenses);
-  const contributionLeader = paidByMe === paidBySpouse ? "" : paidByMe > paidBySpouse ? "You" : "Spouse";
+  const contributionLeader = paidByMe === paidBySpouse ? "" : paidByMe > paidBySpouse ? "You" : "Partner";
   const contributionDifference = Math.abs(paidByMe - paidBySpouse);
 
   let settlementMessage = "All settled";
   let settlementTone = "bg-emerald-500/10 text-emerald-200 border-emerald-500/20";
-  let contributionMessage = "You and your spouse have contributed equally so far this month.";
+  let contributionMessage = "You and your partner have contributed equally so far this month.";
 
   if (paidByMe > equalShare) {
-    settlementMessage = `Spouse owes you ${formatSettlementCurrency(balanceAmount)}`;
+    settlementMessage = `Partner owes you ${formatSettlementCurrency(balanceAmount)}`;
     settlementTone = "bg-brand-500/10 text-brand-100 border-brand-500/20";
   } else if (paidBySpouse > equalShare) {
-    settlementMessage = `You owe spouse ${formatSettlementCurrency(balanceAmount)}`;
+    settlementMessage = `You owe partner ${formatSettlementCurrency(balanceAmount)}`;
     settlementTone = "bg-amber-500/10 text-amber-100 border-amber-500/20";
   }
 
   if (contributionLeader) {
     contributionMessage = `${contributionLeader} contributed ${formatCurrency(contributionDifference)} more than ${
-      contributionLeader === "You" ? "spouse" : "you"
+      contributionLeader === "You" ? "partner" : "you"
     } this month.`;
   }
 
   useEffect(() => {
+    if (!user?.uid) {
+      setCurrentUserProfile(null);
+      return;
+    }
+
+    console.log("Subscribing to current user profile:", user.uid);
+    const unsubscribe = subscribeToUserProfile(
+      user.uid,
+      (profile) => {
+        console.log("Current user profile loaded:", profile);
+        setCurrentUserProfile(profile);
+        // Show household setup modal if user doesn't have a household
+        if (!profile?.householdId) {
+          setShowHouseholdSetup(true);
+        } else {
+          setShowHouseholdSetup(false);
+        }
+      },
+      (error) => {
+        console.error("Failed to load user profile:", error);
+      }
+    );
+
+    return unsubscribe;
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHousehold(null);
+      setIsHouseholdLoading(false);
+      return;
+    }
+
+    console.log("Subscribing to household:", currentUserProfile.householdId);
+    const unsubscribe = subscribeToHouseholdDetails(
+      currentUserProfile.householdId,
+      (nextHousehold) => {
+        console.log("Household loaded:", nextHousehold);
+        setHousehold(nextHousehold);
+        setIsHouseholdLoading(false);
+      },
+      (error) => {
+        console.error("Failed to load household details:", error);
+        setIsHouseholdLoading(false);
+      }
+    );
+
+    return unsubscribe;
+  }, [currentUserProfile?.householdId]);
+
+  useEffect(() => {
+    if (!user?.uid || !currentUserProfile?.householdId || !household?.inviteCode) {
+      return;
+    }
+
+    ensureInviteCodeLookup(currentUserProfile.householdId, household, user.uid).catch((error) => {
+      console.error("Failed to sync invite code lookup:", error);
+    });
+  }, [currentUserProfile?.householdId, household, user?.uid]);
+
+  useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setExpenses([]);
+      setIsLoading(false);
+      return;
+    }
+
     const unsubscribe = subscribeToExpenses(
+      currentUserProfile.householdId,
       (nextExpenses) => {
         setExpenses(nextExpenses);
         setIsLoading(false);
@@ -175,11 +249,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setCustomCategories([]);
+      return;
+    }
+
     const unsubscribe = subscribeToCustomCategories(
-      HOUSEHOLD_ID,
+      currentUserProfile.householdId,
       (nextCategories) => {
         setCustomCategories(nextCategories);
       },
@@ -189,10 +268,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHouseholdMembers([]);
+      return;
+    }
+
     const unsubscribe = subscribeToHouseholdMembers(
+      currentUserProfile.householdId,
       (members) => {
         setHouseholdMembers(members);
       },
@@ -202,11 +287,16 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
+    if (!currentUserProfile?.householdId) {
+      setHouseholdProfiles([]);
+      return;
+    }
+
     const unsubscribe = subscribeToHouseholdProfiles(
-      HOUSEHOLD_ID,
+      currentUserProfile.householdId,
       (profiles) => {
         setHouseholdProfiles(profiles);
       },
@@ -216,17 +306,17 @@ function DashboardPage() {
     );
 
     return unsubscribe;
-  }, []);
+  }, [currentUserProfile?.householdId]);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !currentUserProfile?.householdId) {
       return;
     }
 
-    syncHouseholdMember(user).catch((error) => {
+    syncHouseholdMember(user, currentUserProfile.householdId).catch((error) => {
       setErrorMessage(error.message || "Unable to sync your household profile right now.");
     });
-  }, [user]);
+  }, [user, currentUserProfile?.householdId]);
 
   useEffect(() => {
     if (!isCategoryManagerOpen) {
@@ -251,9 +341,14 @@ function DashboardPage() {
       throw new Error("You need to be signed in to add an expense.");
     }
 
+    if (!currentUserProfile?.householdId) {
+      throw new Error("Household is missing.");
+    }
+
     await createExpense({
       ...expenseInput,
       user,
+      householdId: currentUserProfile.householdId,
     });
   };
 
@@ -271,9 +366,13 @@ function DashboardPage() {
       throw new Error("You need to be signed in to add a category.");
     }
 
+    if (!currentUserProfile?.householdId) {
+      throw new Error("Household is missing.");
+    }
+
     await createCategory({
       name: categoryName,
-      householdId: HOUSEHOLD_ID,
+      householdId: currentUserProfile.householdId,
       user,
     });
   };
@@ -281,7 +380,7 @@ function DashboardPage() {
   const summaryValues = {
     total: formatCurrency(totalSpent),
     me: formatCurrency(paidByMe),
-    spouse: formatCurrency(paidBySpouse),
+    partner: formatCurrency(paidBySpouse),
   };
 
   return (
@@ -304,10 +403,12 @@ function DashboardPage() {
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
               Track shared household spending in real time and keep one clean source of truth for the home.
             </p>
+
+            <div className="mt-6">
+              <HouseholdHeader household={household} isLoading={isHouseholdLoading} />
+            </div>
+
             <div className="mt-5 flex flex-wrap gap-3">
-              <p className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
-                Household: wetrack-home
-              </p>
               <button
                 className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-500/20"
                 type="button"
@@ -389,7 +490,7 @@ function DashboardPage() {
                 You: <span className="font-semibold">{formatCurrency(paidByMe)}</span>
               </span>
               <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">
-                Spouse: <span className="font-semibold">{formatCurrency(paidBySpouse)}</span>
+                Partner: <span className="font-semibold">{formatCurrency(paidBySpouse)}</span>
               </span>
             </div>
           </article>
@@ -400,7 +501,7 @@ function DashboardPage() {
         <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Settlement</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Who owes whom</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">A simple split of total spending between you and your spouse.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">A simple split of total spending between you and your partner.</p>
         </div>
 
         <div className={`rounded-3xl border px-5 py-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(2,6,23,0.32)] ${settlementTone}`}>
@@ -416,8 +517,8 @@ function DashboardPage() {
         categories={mergedCategories}
         currentUser={user}
         currentUserProfile={currentUserProfile}
-        spouseMember={spouseMember}
-        spouseProfile={spouseProfile}
+        partnerMember={partnerMember}
+        partnerProfile={partnerProfile}
       />
       <ExpenseList
         expenses={expenses}
@@ -454,7 +555,7 @@ function DashboardPage() {
             <div id="manage-categories-title" className="sr-only">
               Manage Categories
             </div>
-            <CategoryManager householdId={HOUSEHOLD_ID} />
+            <CategoryManager householdId={currentUserProfile?.householdId} />
           </div>
         </div>
       ) : null}
@@ -465,6 +566,17 @@ function DashboardPage() {
           categories={mergedCategories}
           onSave={handleEditExpense}
           onCancel={() => setEditingExpense(null)}
+        />
+      ) : null}
+
+      {showHouseholdSetup && user?.uid ? (
+        <HouseholdSetupModal
+          userId={user.uid}
+          onSuccess={() => {
+            setShowHouseholdSetup(false);
+            // Profile will update automatically via subscription
+          }}
+          onClose={() => setShowHouseholdSetup(false)}
         />
       ) : null}
     </div>

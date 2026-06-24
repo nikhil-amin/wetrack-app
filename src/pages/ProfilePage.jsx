@@ -67,7 +67,7 @@ function ProfilePage() {
           </div>
           <div className="rounded-3xl border border-white/10 bg-slate-950/55 p-4 sm:col-span-1">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Household</p>
-            <p className="mt-2 text-sm text-slate-200">{profile?.householdId || "wetrack-home"}</p>
+            <p className="mt-2 text-sm text-slate-200">{profile?.householdId || "(not in household)"}</p>
           </div>
           <div className="rounded-3xl border border-white/10 bg-slate-950/55 p-4 sm:col-span-1">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">UID</p>
