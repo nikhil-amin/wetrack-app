@@ -12,7 +12,7 @@ import { createCategory, subscribeToCustomCategories } from "../services/categor
 import { createExpense, subscribeToExpenses, updateExpense, deleteExpense } from "../services/expenses";
 import { subscribeToHouseholdMembers, syncHouseholdMember } from "../services/householdMembers";
 import { subscribeToUserProfile, subscribeToHouseholdProfiles } from "../services/users";
-import { subscribeToHouseholdDetails } from "../services/households";
+import { ensureInviteCodeLookup, subscribeToHouseholdDetails } from "../services/households";
 import { didCurrentUserPay } from "../utils/expensePerspective";
 
 function getEffectiveDate(expense) {
@@ -88,8 +88,8 @@ const summaryCards = [
     accent: "border-brand-500/20 bg-brand-500/10",
   },
   {
-    key: "spouse",
-    label: "Spouse Paid",
+    key: "partner",
+    label: "Partner Paid",
     icon: "◇",
     accent: "border-cyan-500/20 bg-cyan-500/10",
   },
@@ -117,14 +117,14 @@ function DashboardPage() {
 
     return result;
   }, {});
-  const spouseProfile =
+  const partnerProfile =
     householdProfiles.find(
       (profile) =>
         profile.uid &&
         profile.uid !== user?.uid &&
         (!user?.email || profile.email !== user.email)
     ) || null;
-  const spouseMember =
+  const partnerMember =
     householdMembers.find(
       (member) =>
         member.uid &&
@@ -146,24 +146,24 @@ function DashboardPage() {
   const equalShare = totalSpent / 2;
   const balanceAmount = Math.abs(paidByMe - equalShare);
   const topCategory = getTopCategory(currentMonthExpenses);
-  const contributionLeader = paidByMe === paidBySpouse ? "" : paidByMe > paidBySpouse ? "You" : "Spouse";
+  const contributionLeader = paidByMe === paidBySpouse ? "" : paidByMe > paidBySpouse ? "You" : "Partner";
   const contributionDifference = Math.abs(paidByMe - paidBySpouse);
 
   let settlementMessage = "All settled";
   let settlementTone = "bg-emerald-500/10 text-emerald-200 border-emerald-500/20";
-  let contributionMessage = "You and your spouse have contributed equally so far this month.";
+  let contributionMessage = "You and your partner have contributed equally so far this month.";
 
   if (paidByMe > equalShare) {
-    settlementMessage = `Spouse owes you ${formatSettlementCurrency(balanceAmount)}`;
+    settlementMessage = `Partner owes you ${formatSettlementCurrency(balanceAmount)}`;
     settlementTone = "bg-brand-500/10 text-brand-100 border-brand-500/20";
   } else if (paidBySpouse > equalShare) {
-    settlementMessage = `You owe spouse ${formatSettlementCurrency(balanceAmount)}`;
+    settlementMessage = `You owe partner ${formatSettlementCurrency(balanceAmount)}`;
     settlementTone = "bg-amber-500/10 text-amber-100 border-amber-500/20";
   }
 
   if (contributionLeader) {
     contributionMessage = `${contributionLeader} contributed ${formatCurrency(contributionDifference)} more than ${
-      contributionLeader === "You" ? "spouse" : "you"
+      contributionLeader === "You" ? "partner" : "you"
     } this month.`;
   }
 
@@ -217,6 +217,16 @@ function DashboardPage() {
 
     return unsubscribe;
   }, [currentUserProfile?.householdId]);
+
+  useEffect(() => {
+    if (!user?.uid || !currentUserProfile?.householdId || !household?.inviteCode) {
+      return;
+    }
+
+    ensureInviteCodeLookup(currentUserProfile.householdId, household, user.uid).catch((error) => {
+      console.error("Failed to sync invite code lookup:", error);
+    });
+  }, [currentUserProfile?.householdId, household, user?.uid]);
 
   useEffect(() => {
     if (!currentUserProfile?.householdId) {
@@ -370,7 +380,7 @@ function DashboardPage() {
   const summaryValues = {
     total: formatCurrency(totalSpent),
     me: formatCurrency(paidByMe),
-    spouse: formatCurrency(paidBySpouse),
+    partner: formatCurrency(paidBySpouse),
   };
 
   return (
@@ -480,7 +490,7 @@ function DashboardPage() {
                 You: <span className="font-semibold">{formatCurrency(paidByMe)}</span>
               </span>
               <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">
-                Spouse: <span className="font-semibold">{formatCurrency(paidBySpouse)}</span>
+                Partner: <span className="font-semibold">{formatCurrency(paidBySpouse)}</span>
               </span>
             </div>
           </article>
@@ -491,7 +501,7 @@ function DashboardPage() {
         <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Settlement</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Who owes whom</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">A simple split of total spending between you and your spouse.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">A simple split of total spending between you and your partner.</p>
         </div>
 
         <div className={`rounded-3xl border px-5 py-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(2,6,23,0.32)] ${settlementTone}`}>
@@ -507,8 +517,8 @@ function DashboardPage() {
         categories={mergedCategories}
         currentUser={user}
         currentUserProfile={currentUserProfile}
-        spouseMember={spouseMember}
-        spouseProfile={spouseProfile}
+        partnerMember={partnerMember}
+        partnerProfile={partnerProfile}
       />
       <ExpenseList
         expenses={expenses}

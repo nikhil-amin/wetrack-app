@@ -9,8 +9,8 @@ function ExpenseForm({
   categories,
   currentUser,
   currentUserProfile,
-  spouseMember,
-  spouseProfile,
+  partnerMember,
+  partnerProfile,
 }) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -39,13 +39,13 @@ function ExpenseForm({
 
   useEffect(() => {
     setPaidByUserId((currentValue) => {
-      if (currentValue && (currentValue === currentUser?.uid || currentValue === spouseMember?.uid)) {
+      if (currentValue && (currentValue === currentUser?.uid || currentValue === partnerMember?.uid)) {
         return currentValue;
       }
 
       return currentUser?.uid || "";
     });
-  }, [currentUser?.uid, spouseMember?.uid]);
+  }, [currentUser?.uid, partnerMember?.uid]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -65,12 +65,12 @@ function ExpenseForm({
     const payer =
       paidByUserId === currentUser?.uid
         ? { uid: currentUser?.uid || "", email: currentUser?.email || "" }
-        : spouseMember?.uid === paidByUserId
-          ? { uid: spouseMember.uid, email: spouseMember.email || "" }
+        : partnerMember?.uid === paidByUserId
+          ? { uid: partnerMember.uid, email: partnerMember.email || "" }
           : null;
 
     if (!payer) {
-      setErrorMessage("Ask your spouse to log in once before selecting them as the payer.");
+      setErrorMessage("Ask your partner to log in once before selecting them as the payer.");
       return;
     }
 
@@ -270,19 +270,19 @@ function ExpenseForm({
                   ? `You (${currentUser.email})`
                   : "You"}
             </option>
-            {spouseMember || spouseProfile ? (
-              <option value={spouseProfile?.uid || spouseMember?.uid || ""}>
-                {spouseProfile?.name
-                  ? `Spouse (${spouseProfile.name})`
-                  : spouseMember?.email
-                    ? `Spouse (${spouseMember.email})`
-                    : "Spouse"}
+            {partnerMember || partnerProfile ? (
+              <option value={partnerProfile?.uid || partnerMember?.uid || ""}>
+                {partnerProfile?.name
+                  ? `Partner (${partnerProfile.name})`
+                  : partnerMember?.email
+                    ? `Partner (${partnerMember.email})`
+                    : "Partner"}
               </option>
             ) : null}
           </select>
-          {!spouseMember ? (
+          {!partnerMember ? (
             <p className="mt-2 text-xs text-slate-400">
-              Your spouse will appear here after they log in once with their own account.
+              Your partner will appear here after they log in once with their own account.
             </p>
           ) : null}
         </label>

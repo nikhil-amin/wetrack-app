@@ -1,8 +1,9 @@
-import { collection, doc, setDoc, serverTimestamp, query, where, getDocs, onSnapshot, deleteDoc } from "firebase/firestore";
+import { collection, doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch, query, where, getDocs } from "firebase/firestore";
 import { db } from "./firebase";
 
 const HOUSEHOLDS_COLLECTION = "households";
 const HOUSEHOLD_MEMBERS_COLLECTION = "householdMembers";
+const INVITE_CODES_COLLECTION = "inviteCodes";
 const USERS_COLLECTION = "users";
 const INVITE_CODE_LENGTH = 6;
 const INVITE_CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -21,13 +22,8 @@ async function isInviteCodeExists(code) {
     throw new Error("Firestore is not configured.");
   }
 
-  const householdsQuery = query(
-    collection(db, HOUSEHOLDS_COLLECTION),
-    where("inviteCode", "==", code)
-  );
-
-  const snapshot = await getDocs(householdsQuery);
-  return !snapshot.empty;
+  const snapshot = await getDoc(doc(db, INVITE_CODES_COLLECTION, code));
+  return snapshot.exists();
 }
 
 async function generateUniqueInviteCode() {
@@ -60,26 +56,35 @@ export async function createHousehold(userId, householdName) {
   const inviteCode = await generateUniqueInviteCode();
   const householdRef = doc(collection(db, HOUSEHOLDS_COLLECTION));
   const householdId = householdRef.id;
+  const batch = writeBatch(db);
 
-  // Create household document
-  await setDoc(householdRef, {
+  batch.set(householdRef, {
     name,
     ownerId: userId,
     inviteCode,
     createdAt: serverTimestamp(),
   });
 
-  // Create household member entry (owner)
-  await setDoc(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, userId), {
+  batch.set(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, userId), {
+    uid: userId,
     userId,
     householdId,
+    inviteCode,
     role: "owner",
-    relation: "self",
+    joinedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
     createdAt: serverTimestamp(),
   });
 
-  // Update user profile with householdId and householdName
-  await setDoc(
+  batch.set(doc(db, INVITE_CODES_COLLECTION, inviteCode), {
+    code: inviteCode,
+    householdId,
+    householdName: name,
+    ownerId: userId,
+    createdAt: serverTimestamp(),
+  });
+
+  batch.set(
     doc(db, USERS_COLLECTION, userId),
     {
       householdId,
@@ -88,6 +93,8 @@ export async function createHousehold(userId, householdName) {
     },
     { merge: true }
   );
+
+  await batch.commit();
 
   return {
     householdId,
@@ -137,7 +144,32 @@ export function subscribeToHouseholdDetails(householdId, onHousehold, onError) {
   );
 }
 
-export async function joinHouseholdWithInviteCode(userId, inviteCode, relation) {
+export async function ensureInviteCodeLookup(householdId, household, currentUserId) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  if (!householdId || !household?.inviteCode || household.ownerId !== currentUserId) {
+    return;
+  }
+
+  const inviteCodeRef = doc(db, INVITE_CODES_COLLECTION, household.inviteCode);
+  const inviteCodeSnapshot = await getDoc(inviteCodeRef);
+
+  if (inviteCodeSnapshot.exists()) {
+    return;
+  }
+
+  await setDoc(inviteCodeRef, {
+    code: household.inviteCode,
+    householdId,
+    householdName: household.name || "",
+    ownerId: currentUserId,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function joinHouseholdWithInviteCode(userId, inviteCode) {
   if (!db) {
     throw new Error("Firestore is not configured.");
   }
@@ -151,53 +183,63 @@ export async function joinHouseholdWithInviteCode(userId, inviteCode, relation) 
     throw new Error("Invalid invite code format.");
   }
 
-  if (!relation?.trim()) {
-    throw new Error("Relation is required.");
-  }
+  // No relation required for couple-focused households.
 
-  // Find household by invite code
-  const householdsQuery = query(
-    collection(db, HOUSEHOLDS_COLLECTION),
-    where("inviteCode", "==", code)
-  );
+  const inviteCodeSnapshot = await getDoc(doc(db, INVITE_CODES_COLLECTION, code));
 
-  const snapshot = await getDocs(householdsQuery);
-
-  if (snapshot.empty) {
+  if (!inviteCodeSnapshot.exists()) {
     throw new Error("Invite code not found. Please check and try again.");
   }
 
-  const householdDoc = snapshot.docs[0];
-  const householdId = householdDoc.id;
-  const householdData = householdDoc.data();
+  const inviteCodeData = inviteCodeSnapshot.data();
+  const householdId = inviteCodeData.householdId;
+  const householdName = inviteCodeData.householdName || "";
 
-  // Create household member entry
-  await setDoc(
+  if (!householdId) {
+    throw new Error("Invite code is not linked to a household.");
+  }
+
+  // Enforce maximum household size (2 members)
+  const membersQuery = query(
+    collection(db, HOUSEHOLD_MEMBERS_COLLECTION),
+    where("householdId", "==", householdId)
+  );
+  const membersSnapshot = await getDocs(membersQuery);
+  if (membersSnapshot.size >= 2) {
+    throw new Error("This household already has two members.");
+  }
+  const batch = writeBatch(db);
+
+  batch.set(
     doc(db, HOUSEHOLD_MEMBERS_COLLECTION, userId),
     {
+      uid: userId,
       userId,
       householdId,
+      inviteCode: code,
       role: "member",
-      relation: relation.trim(),
+      joinedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
     },
     { merge: true }
   );
 
-  // Update user profile with householdId and householdName
-  await setDoc(
+  batch.set(
     doc(db, USERS_COLLECTION, userId),
     {
       householdId,
-      householdName: householdData.name,
+      householdName,
       updatedAt: serverTimestamp(),
     },
     { merge: true }
   );
 
+  await batch.commit();
+
   return {
     householdId,
-    householdName: householdData.name,
+    householdName,
   };
 }
 
@@ -214,49 +256,37 @@ export async function removeMemberFromHousehold(currentUserId, memberUidToRemove
     throw new Error("Cannot remove yourself.");
   }
 
-  // Verify current user is owner
-  const currentUserMemberDoc = await getDocs(
-    query(
-      collection(db, HOUSEHOLD_MEMBERS_COLLECTION),
-      where("uid", "==", currentUserId),
-      where("householdId", "==", householdId)
-    )
-  );
+  const currentUserMemberDoc = await getDoc(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, currentUserId));
 
-  if (currentUserMemberDoc.empty) {
+  if (!currentUserMemberDoc.exists()) {
     throw new Error("Access denied.");
   }
 
-  const currentUserMember = currentUserMemberDoc.docs[0].data();
+  const currentUserMember = currentUserMemberDoc.data();
 
-  if (currentUserMember.role !== "owner") {
+  if (currentUserMember.householdId !== householdId || currentUserMember.role !== "owner") {
     throw new Error("Only owners can remove members.");
   }
 
-  // Verify target member is not owner
-  const targetMemberDoc = await getDocs(
-    query(
-      collection(db, HOUSEHOLD_MEMBERS_COLLECTION),
-      where("uid", "==", memberUidToRemove),
-      where("householdId", "==", householdId)
-    )
-  );
+  const targetMemberDoc = await getDoc(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, memberUidToRemove));
 
-  if (targetMemberDoc.empty) {
+  if (!targetMemberDoc.exists()) {
     throw new Error("Member not found.");
   }
 
-  const targetMember = targetMemberDoc.docs[0].data();
+  const targetMember = targetMemberDoc.data();
+
+  if (targetMember.householdId !== householdId) {
+    throw new Error("Member not found in this household.");
+  }
 
   if (targetMember.role === "owner") {
     throw new Error("Cannot remove owners from the household.");
   }
 
-  // Delete from householdMembers
-  await deleteDoc(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, memberUidToRemove));
-
-  // Remove householdId from user document
-  await setDoc(
+  const batch = writeBatch(db);
+  batch.delete(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, memberUidToRemove));
+  batch.set(
     doc(db, USERS_COLLECTION, memberUidToRemove),
     {
       householdId: null,
@@ -265,4 +295,44 @@ export async function removeMemberFromHousehold(currentUserId, memberUidToRemove
     },
     { merge: true }
   );
+  await batch.commit();
+}
+
+export async function leaveHousehold(userId, householdId) {
+  if (!db) {
+    throw new Error("Firestore is not configured.");
+  }
+
+  if (!userId || !householdId) {
+    throw new Error("User ID and household ID are required.");
+  }
+
+  const userMemberDoc = await getDoc(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, userId));
+
+  if (!userMemberDoc.exists()) {
+    throw new Error("You are not a member of this household.");
+  }
+
+  const userMember = userMemberDoc.data();
+
+  if (userMember.householdId !== householdId) {
+    throw new Error("Household ID mismatch.");
+  }
+
+  if (userMember.role === "owner") {
+    throw new Error("Owner cannot leave the household. Please transfer ownership or delete the household.");
+  }
+
+  const batch = writeBatch(db);
+  batch.delete(doc(db, HOUSEHOLD_MEMBERS_COLLECTION, userId));
+  batch.set(
+    doc(db, USERS_COLLECTION, userId),
+    {
+      householdId: null,
+      householdName: null,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+  await batch.commit();
 }

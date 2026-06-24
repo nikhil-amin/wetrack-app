@@ -79,6 +79,10 @@ export async function updateExpense(expenseId, { amount, category, note, expense
     throw new Error("Firestore is not configured.");
   }
 
+  if (!expenseId) {
+    throw new Error("Expense ID is required.");
+  }
+
   const docRef = doc(db, EXPENSES_COLLECTION, expenseId);
   return updateDoc(docRef, {
     amount: Number(amount),
@@ -91,6 +95,10 @@ export async function updateExpense(expenseId, { amount, category, note, expense
 export async function deleteExpense(expenseId) {
   if (!db) {
     throw new Error("Firestore is not configured.");
+  }
+
+  if (!expenseId) {
+    throw new Error("Expense ID is required.");
   }
 
   const docRef = doc(db, EXPENSES_COLLECTION, expenseId);

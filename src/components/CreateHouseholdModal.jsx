@@ -29,7 +29,7 @@ function CreateHouseholdModal({ isOpen, onClose, onSubmit, isSubmitting = false 
       <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-2xl">
         <h2 className="mb-2 text-2xl font-bold text-white">Create Your Household</h2>
         <p className="mb-6 text-sm text-slate-400">
-          Give your household a name so you can organize your expenses with family or roommates.
+          Give your household a name so you can organize your expenses with your partner.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">

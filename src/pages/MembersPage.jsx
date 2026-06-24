@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { subscribeToHouseholdMembers } from "../services/householdMembers";
 import { subscribeToUserProfile } from "../services/users";
-import { removeMemberFromHousehold } from "../services/households";
+import { removeMemberFromHousehold, leaveHousehold } from "../services/households";
 
 function MembersPage() {
   const { user } = useAuth();
@@ -96,6 +96,22 @@ function MembersPage() {
     }
   };
 
+  const handleLeaveHousehold = async () => {
+    if (!confirmRemove) return;
+
+    try {
+      setIsRemoving(true);
+      setErrorMessage("");
+      await leaveHousehold(user.uid, profile.householdId);
+      setConfirmRemove(null);
+    } catch (error) {
+      setErrorMessage(error.message || "Unable to leave household.");
+      setConfirmRemove(null);
+    } finally {
+      setIsRemoving(false);
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-4xl">
       <section className="rounded-[2rem] border border-white/10 bg-slate-900/75 p-6 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:p-8">
@@ -132,15 +148,17 @@ function MembersPage() {
               const currentUserMember = members.find((m) => m.uid === user?.uid);
               const isCurrentUserOwner = currentUserMember?.role === "owner";
 
-              // Extract relation to owner (the 'relation' field represents the relationship to the owner)
-              const relationToOwner = member.relation;
-
               // Only show remove button if:
               // 1. Current user is owner
               // 2. Target member is not owner
               // 3. Target is not current user
               const canRemoveThisMember =
                 isCurrentUserOwner && !isTargetOwner && !isCurrentUser;
+
+              // Show leave button if:
+              // 1. This is the current user
+              // 2. They are not the owner
+              const canLeaveHousehold = isCurrentUser && !isTargetOwner;
 
               const cardBgClass = isTargetOwner
                 ? "border-amber-500/40 bg-gradient-to-br from-amber-950/30 to-slate-950/55 hover:from-amber-950/50 hover:to-slate-950/70"
@@ -184,10 +202,10 @@ function MembersPage() {
                       <h3 className="truncate text-lg font-semibold text-white">
                         {memberProfile?.name || "Unknown"}
                       </h3>
-                      {/* Relationship Display - only for non-owners */}
-                      {!isTargetOwner && relationToOwner && (
+                      {/* Role display: Owner | Partner */}
+                      {member.role && (
                         <p className="mt-2 text-sm font-medium text-slate-300">
-                          {relationToOwner.charAt(0).toUpperCase() + relationToOwner.slice(1)} of Owner
+                          {member.role === "owner" ? "Owner" : member.role === "member" ? "Partner" : (member.role.charAt(0).toUpperCase() + member.role.slice(1))}
                         </p>
                       )}
                     </div>
@@ -220,6 +238,17 @@ function MembersPage() {
                       Remove
                     </button>
                   )}
+
+                  {/* Leave Button */}
+                  {canLeaveHousehold && (
+                    <button
+                      onClick={() => setConfirmRemove({ memberUid: user.uid, memberName: "yourself", isLeaving: true })}
+                      className="mt-5 w-full rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-300 transition-all duration-200 hover:border-amber-500/60 hover:bg-amber-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={isRemoving}
+                    >
+                      Leave Household
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -230,10 +259,13 @@ function MembersPage() {
         {confirmRemove && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-              <h3 className="text-lg font-bold text-white">Remove member?</h3>
+              <h3 className="text-lg font-bold text-white">
+                {confirmRemove.isLeaving ? "Leave household?" : "Remove member?"}
+              </h3>
               <p className="mt-2 text-sm text-slate-400">
-                Are you sure you want to remove{" "}
-                <span className="font-semibold text-slate-200">{confirmRemove.memberName}</span> from this household?
+                {confirmRemove.isLeaving
+                  ? "Are you sure you want to leave this household? You can rejoin with an invite code."
+                  : `Are you sure you want to remove ${confirmRemove.memberName} from this household?`}
               </p>
               <div className="mt-6 flex gap-3">
                 <button
@@ -244,11 +276,15 @@ function MembersPage() {
                   Cancel
                 </button>
                 <button
-                  onClick={handleRemoveMember}
+                  onClick={confirmRemove.isLeaving ? handleLeaveHousehold : handleRemoveMember}
                   disabled={isRemoving}
-                  className="flex-1 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-rose-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium text-white transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    confirmRemove.isLeaving
+                      ? "bg-amber-600 hover:bg-amber-700"
+                      : "bg-rose-600 hover:bg-rose-700"
+                  }`}
                 >
-                  {isRemoving ? "Removing..." : "Remove"}
+                  {isRemoving ? (confirmRemove.isLeaving ? "Leaving..." : "Removing...") : (confirmRemove.isLeaving ? "Leave" : "Remove")}
                 </button>
               </div>
             </div>

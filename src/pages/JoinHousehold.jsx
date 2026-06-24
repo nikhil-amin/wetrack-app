@@ -4,22 +4,12 @@ import { useAuth } from "../hooks/useAuth";
 import { joinHouseholdWithInviteCode } from "../services/households";
 import { subscribeToUserProfile } from "../services/users";
 
-const RELATION_OPTIONS = [
-  { value: "spouse", label: "Spouse" },
-  { value: "father", label: "Father" },
-  { value: "mother", label: "Mother" },
-  { value: "son", label: "Son" },
-  { value: "daughter", label: "Daughter" },
-  { value: "friend", label: "Friend" },
-  { value: "colleague", label: "Colleague" },
-  { value: "other", label: "Other" },
-];
+// Relation options removed — app is couple-focused (owner & partner)
 
 function JoinHousehold() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [inviteCode, setInviteCode] = useState("");
-  const [relation, setRelation] = useState("spouse");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
@@ -63,10 +53,7 @@ function JoinHousehold() {
       return;
     }
 
-    if (!relation) {
-      setError("Please select a relation.");
-      return;
-    }
+    // No relation required for joining — role will be assigned automatically.
 
     if (!user?.uid) {
       setError("You need to be signed in.");
@@ -75,7 +62,7 @@ function JoinHousehold() {
 
     try {
       setIsSubmitting(true);
-      await joinHouseholdWithInviteCode(user.uid, trimmedCode, relation);
+      await joinHouseholdWithInviteCode(user.uid, trimmedCode);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.message || "Failed to join household. Please try again.");
@@ -96,7 +83,7 @@ function JoinHousehold() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Join Household</p>
             <h1 className="text-3xl font-bold tracking-tight text-white">Join a Household</h1>
             <p className="text-sm leading-6 text-slate-400">
-              Enter the invite code from the household owner and select your relation to them.
+              Enter the invite code from the household owner to join as their partner.
             </p>
           </div>
 
@@ -129,23 +116,7 @@ function JoinHousehold() {
               <p className="mt-2 text-xs text-slate-500">6 characters (letters and numbers)</p>
             </label>
 
-            <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-300">Your Relation</span>
-              <select
-                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3.5 text-white outline-none transition duration-200 focus:border-brand-500 focus:bg-slate-950 focus:ring-4 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50"
-                value={relation}
-                onChange={(e) => setRelation(e.target.value)}
-                disabled={isSubmitting || userProfile?.householdId}
-                required
-              >
-                {RELATION_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-2 text-xs text-slate-500">How are you related to the household owner?</p>
-            </label>
+            {/* Relation selection removed */}
 
             <div className="space-y-3 pt-4">
               <button
@@ -172,7 +143,7 @@ function JoinHousehold() {
             <ol className="space-y-2 text-xs text-brand-200/80">
               <li>1. Ask the household owner to share their invite code</li>
               <li>2. You can find it in the dashboard header next to the household name</li>
-              <li>3. Enter it here and select your relation</li>
+              <li>3. Enter it here to join as partner</li>
             </ol>
           </div>
         </div>
