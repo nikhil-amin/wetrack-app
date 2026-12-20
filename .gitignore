@@ -4,7 +4,13 @@ dist
 .env.local
 .env.*.local
 *.log
-.firebase
+
+# AWS CDK output
+infra/cdk.out
+
+# Settings for the deploy scripts (deploy/settings.example.env)
+deploy/settings.env
+
 .agents
 .claude
 .trae
