@@ -5,11 +5,11 @@
 
 Shared expenses for two people in one household. Both partners add what they spend, and WeTrack shows this month's total, where the money went and who owes whom.
 
-**Site: [wetrack.nikhilamin.com](https://wetrack.nikhilamin.com)** (once it's deployed, see [deploy/README.md](deploy/README.md))
+**Live site: [wetrack.nikhilamin.com](https://wetrack.nikhilamin.com)**
 
 ## Features
 * **Households for two:** make a household and share its 6-character invite code; your partner joins with it. A household holds two people at most.
-* **Expenses:** add, edit and delete expenses with amount, category, note, date and who paid.
+* **Expenses:** add, edit and delete expenses with amount (in rupees), category, note, date and who paid.
 * **Categories:** a built-in set with icons, plus your household's own.
 * **This month at a glance:** summary cards, a spending-by-category chart and a "who owes whom" card that splits the month 50/50.
 * **Stays in sync:** each partner's changes show up on the other's screen within about 10 seconds.
@@ -67,6 +67,19 @@ cd web && npm test && npm run build
 cd infra && npm test            # the AWS setup
 bash deploy/test/run-tests.sh   # the deploy scripts, against a pretend AWS
 ```
+
+## Deployment
+The live site runs on AWS in Sydney (`ap-southeast-2`) and costs close to nothing at this size.
+Every merge to `master` deploys by itself: once CI passes, the Deploy workflow signs in to AWS with
+OIDC, updates the API with the CDK, builds the site with the API's address and uploads it to Amplify.
+
+The first-time setup (MongoDB Atlas, the AWS project, `./setup.sh` and the DNS record) and the other
+scripts (`status.sh`, `deploy.sh`, `access.sh`, `teardown.sh`) are explained step by step in
+[deploy/README.md](deploy/README.md).
+
+## Not done yet
+* There's no "forgot password" yet, so a forgotten password can't be reset from the app.
+* Accounts and expenses from the earlier Firebase version weren't moved over, so everyone signs up again.
 
 ## Folders
 | Folder | What's in it |
