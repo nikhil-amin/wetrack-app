@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import LogoMark from "./LogoMark";
 import { DEFAULT_AVATAR, subscribeToUserProfile } from "../services/users";
 
 const navLinkClassName = ({ isActive }) =>
@@ -39,11 +40,11 @@ function AppLayout() {
       <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/70 backdrop-blur-2xl">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <Link to="/" className="flex items-center gap-3 text-white">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold shadow-[0_16px_36px_rgba(20,184,122,0.35)]">
-              {user ? profile?.avatar || DEFAULT_AVATAR : "W"}
-            </span>
+            <LogoMark className="h-11 w-11 shrink-0 rounded-2xl shadow-[0_16px_36px_rgba(20,184,122,0.35)]" decorative />
             <span>
-              <span className="block text-2xl font-bold tracking-tight">WeTrack</span>
+              <span className="block text-2xl font-bold tracking-tight">
+                <span className="text-brand-500">We</span>Track
+              </span>
               <span className="block text-xs font-medium uppercase tracking-[0.22em] text-slate-400">
                 Household finance
               </span>

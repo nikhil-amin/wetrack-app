@@ -1,6 +1,6 @@
 // vite.config.js puts the build time here, so each deploy gets a fresh cache.
 const CACHE_NAME = "wetrack-app-shell-__BUILD_ID__";
-const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg"];
+const APP_SHELL = ["/", "/index.html", "/manifest.json", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
