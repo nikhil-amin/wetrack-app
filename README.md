@@ -1,3 +1,5 @@
+<p align="center"><img src="web/public/icons/icon-512.svg" width="96" height="96" alt="WeTrack logo"></p>
+
 # WeTrack
 
 [![CI](https://github.com/nikhil-amin/wetrack-app/actions/workflows/ci.yml/badge.svg)](https://github.com/nikhil-amin/wetrack-app/actions/workflows/ci.yml)
